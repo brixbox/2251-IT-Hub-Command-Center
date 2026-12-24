@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2251 IT HUB Command Center</title>
+  <script>
+    // Apply the saved theme before the page appears, to avoid a white flash.
+    try {
+      if (localStorage.getItem("hub_theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <strong>2251 IT HUB</strong>
+      <span>Command Center</span>
+    </div>
+    <nav aria-label="Tool categories">
+      <button type="button" class="filter-btn nav-link active" data-category="all">🏠 All Tools</button>
+      <button type="button" class="filter-btn nav-link" data-category="cash">💰 Cash &amp; Stock</button>
+      <button type="button" class="filter-btn nav-link" data-category="reports">📋 Reports &amp; Ops</button>
+    </nav>
+  </aside>
+  <div id="overlay" class="overlay" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" id="menuToggle" class="menu-btn" aria-label="Show or hide menu" aria-controls="sidebar">☰</button>
+      <input id="searchInput" class="search-input" type="search" placeholder="Search trackers, counts, forms..." aria-label="Search links">
+      <button type="button" id="themeToggle" class="theme-btn">🌙 Dark</button>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <h1>2251 IT HUB Command Center</h1>
+        <p>Quick access to all daily trackers, counts, and forms</p>
+      </div>
+
+      <section class="stats" aria-label="Tool statistics">
+        <div class="stat"><strong id="statTotal">0</strong><span>Total tools</span></div>
+        <div class="stat stat-ready"><strong id="statReady">0</strong><span>Ready</span></div>
+        <div class="stat stat-needs"><strong id="statNeeds">0</strong><span>Needs link</span></div>
+        <div class="stat stat-pinned"><strong id="statPinned">0</strong><span>Pinned</span></div>
+      </section>
+
+      <div class="filters" aria-label="Category filters">
+        <button type="button" class="filter-btn chip active" data-category="all">All</button>
+        <button type="button" class="filter-btn chip" data-category="cash">Cash &amp; Stock</button>
+        <button type="button" class="filter-btn chip" data-category="reports">Reports &amp; Ops</button>
+      </div>
+
+      <h2 id="pinnedSectionTitle" class="section-title hidden">Pinned</h2>
+      <div id="pinnedGrid" class="grid hidden"></div>
+
+      <h2 class="section-title">Daily Priorities</h2>
+      <div id="dailyGrid" class="grid"></div>
+
+      <h2 class="section-title">Weekly &amp; Ongoing Trackers</h2>
+      <div id="weeklyGrid" class="grid"></div>
+
+      <p id="emptyMessage" class="empty" hidden>No tools match your search.</p>
+    </main>
+
+    <footer>Bookmark this page for quick access. Links open in a new tab.</footer>
+  </div>
+
+  <!-- One card design, reused by script.js for every tool -->
+  <template id="cardTemplate">
+    <article class="card">
+      <div class="card-top">
+        <span class="icon" aria-hidden="true"></span>
+        <button type="button" class="pin-btn" aria-pressed="false">Pin</button>
+      </div>
+      <h3 class="title"></h3>
+      <p class="desc"></p>
+      <span class="status-tag"></span>
+      <div class="sub-links"></div>
+      <div class="card-actions">
+        <a class="card-link open-btn" target="_blank" rel="noopener">Open Tool</a>
+        <button type="button" class="copy-btn">Copy link</button>
+      </div>
+    </article>
+  </template>
+
+</body>
+</html>
