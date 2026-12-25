@@ -263,3 +263,8 @@ body.sidebar-collapsed .main { margin-left: 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:hover { transform: translateY(-3px); }
 }
+
+/* Recently opened buttons rise in too */
+@media (prefers-reduced-motion: no-preference) {
+  main > .sub-links { animation: fade-up 1.5s ease-out 0.45s backwards; }
+}
