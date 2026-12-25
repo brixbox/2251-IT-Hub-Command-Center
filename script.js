@@ -405,3 +405,30 @@ fitHeading();
   link.href = "icon.png";
   document.head.appendChild(link);
 });
+
+/* ===== 13. Today's reminder: edit the text inside the quotes ===== */
+const DAILY_REMINDER = "Opening and Closing Checklist";
+const WEEKLY_REMINDERS = {
+  Monday: "Coffee Machine Calibration",
+  Tuesday: "RCI Delivery",
+  Wednesday: "RCI Ordering and Coffee Machine Calibration",
+  Thursday: "Weekly Pastries Count and Pastries Ordering",
+  Friday: "Coffee Machine Calibration",
+  Saturday: "General Cleaning",
+  Sunday: "General Cleaning"
+};
+
+const reminder = document.createElement("p");
+reminder.style.cssText = "grid-column:1 / -1; margin-top:14px; padding:8px 12px; font-size:0.85rem; " +
+  "border-left:4px solid #f59e0b; border-radius:6px; background:rgba(245,158,11,0.12);";
+pageTitle.before(reminder);
+
+function showReminder() {
+  const today = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Manila" }).format(new Date());
+  const tasks = [WEEKLY_REMINDERS[today], DAILY_REMINDER].filter(Boolean);
+  reminder.textContent = "Today: " + tasks.join(" • ");
+  reminder.hidden = tasks.length === 0;
+}
+
+showReminder();
+setInterval(showReminder, 60000); // changes over at midnight
