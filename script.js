@@ -114,7 +114,7 @@ function createCard(tool) {
   find(".desc").textContent = tool.desc;
 
   const status = find(".status-tag");
-  status.textContent = ready ? "Ready" : "Needs link";
+  status.textContent = ready ? "Ready" : "Not Ready";
   status.classList.toggle("needs-link", !ready);
 
   subLinks.forEach((item) => {
@@ -380,3 +380,18 @@ document.addEventListener("click", (event) => {
 });
 
 renderRecent();
+
+/* ===== 11. Cleaner heading spacing ===== */
+const pageTitle = heading.querySelector("h1");
+const subtitle = pageTitle.nextElementSibling;
+const phoneScreen = window.matchMedia("(max-width: 480px)");
+
+greeting.style.alignSelf = "start";  // line up with the top of the clock
+clockBox.style.alignSelf = "start";
+pageTitle.style.marginTop = "14px";  // more space above the title
+
+function fitHeading() {
+  subtitle.hidden = phoneScreen.matches; // fewer words on phones
+}
+phoneScreen.addEventListener("change", fitHeading);
+fitHeading();
