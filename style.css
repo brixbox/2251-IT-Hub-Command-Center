@@ -224,3 +224,39 @@ body.sidebar-collapsed .main { margin-left: 0; }
 [data-theme="dark"] .pin-btn.active { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
 [data-theme="dark"] .pill { background: #172554; border-color: #1e40af; color: #bfdbfe; }
 [data-theme="dark"] .open-btn[aria-disabled="true"] { background: #374151; }
+
+/* ===== Animations and transitions ===== */
+@media (prefers-reduced-motion: no-preference) {
+  body, .topbar, .stat, .card, .chip, .search-input, .menu-btn, .theme-btn, .pin-btn, .copy-btn {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+      box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .nav-link, .open-btn, .pill { transition: background-color 0.2s ease, filter 0.2s ease, transform 0.15s ease; }
+
+  /* Gentle entrance */
+  .page-heading, .stat, .card { animation: fade-up 0.35s ease backwards; }
+  .stat:nth-child(2) { animation-delay: 0.05s; }
+  .stat:nth-child(3) { animation-delay: 0.1s; }
+  .stat:nth-child(4) { animation-delay: 0.15s; }
+  .card:nth-child(2) { animation-delay: 0.06s; }
+  .card:nth-child(3) { animation-delay: 0.12s; }
+
+  /* Press feedback for touch screens and mouse */
+  :is(.chip, .pin-btn, .copy-btn, .theme-btn, .menu-btn, .pill, .open-btn[href]):active {
+    transform: scale(0.96);
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Hover effects only for devices with a mouse */
+@media (hover: hover) {
+  .card:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
+  .open-btn[href]:hover, .pill:hover { filter: brightness(1.1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover { transform: translateY(-3px); }
+}
