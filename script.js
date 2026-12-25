@@ -27,9 +27,7 @@ const TOOLS = [
     title: "General Cleaning Monitoring", desc: "Cleaning checklist & log",
     keywords: "general cleaning monitoring checklist",
     url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb",
-    subLinks: [
-      { label: "Cleaning Form", url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb" }
-    ] },
+    openLabel: "Open Form" },
 
   { id: "weekly-stocktake", section: "weekly", category: "cash", icon: "chart",
     title: "STOCKTAKE SHEET: Weekly", desc: "Weekly stocktake log",
@@ -114,7 +112,7 @@ function createCard(tool) {
   find(".desc").textContent = tool.desc;
 
   const status = find(".status-tag");
-  status.textContent = ready ? "Ready" : "Not Ready";
+  status.textContent = ready ? "Ready" : "Needs link";
   status.classList.toggle("needs-link", !ready);
 
   subLinks.forEach((item) => {
@@ -128,6 +126,7 @@ function createCard(tool) {
   });
 
   const openButton = find(".open-btn");
+  openButton.textContent = tool.openLabel || "Open Tool";
   if (ready) {
     openButton.href = tool.url;
   } else {
