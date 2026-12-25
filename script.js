@@ -397,3 +397,11 @@ function fitHeading() {
 }
 phoneScreen.addEventListener("change", fitHeading);
 fitHeading();
+
+/* ===== 12. Site icon (browser tab and home screen) ===== */
+["icon", "apple-touch-icon"].forEach((type) => {
+  const link = document.createElement("link");
+  link.rel = type;
+  link.href = "icon.png";
+  document.head.appendChild(link);
+});
