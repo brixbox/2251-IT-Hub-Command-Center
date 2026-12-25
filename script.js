@@ -6,12 +6,15 @@
 const LARK = "https://osgq579jzf49.sg.larksuite.com";
 
 const TOOLS = [
-  { id: "daily-stock-count", section: "daily", category: "cash", icon: "📦",
+  { id: "daily-stock-count", section: "daily", category: "cash", icon: "box",
     title: "2251 Daily Stock Count", desc: "Daily inventory count",
     keywords: "2251 daily stock count inventory",
-    url: LARK + "/wiki/OJzHw5SjliZCc7kYLh8lr5jHgKh?from=from_copylink" },
+    url: LARK + "/wiki/OJzHw5SjliZCc7kYLh8lr5jHgKh?from=from_copylink",
+    subLinks: [
+      { label: "Stock Count Form", url: "https://zuscoffee.sg.larksuite.com/share/base/form/shrlggn2fGdTPHfoVUGPBp5L9Qf" }
+    ] },
 
-  { id: "cash-management", section: "daily", category: "cash", icon: "💰",
+  { id: "cash-management", section: "daily", category: "cash", icon: "wallet",
     title: "Cash Management Tracker", desc: "Cash overview & petty cash log",
     keywords: "cash management overview petty cash reconciliation",
     url: LARK + "/wiki/DHLowDPe4iSAYek62mllYzJ8gPg?sheet=BW70Zd",
@@ -20,26 +23,48 @@ const TOOLS = [
       { label: "Petty Cash", url: LARK + "/wiki/DHLowDPe4iSAYek62mllYzJ8gPg?sheet=508596" }
     ] },
 
-  { id: "cleaning-monitoring", section: "daily", category: "reports", icon: "🧹",
+  { id: "cleaning-monitoring", section: "daily", category: "reports", icon: "checklist",
     title: "General Cleaning Monitoring", desc: "Cleaning checklist & log",
     keywords: "general cleaning monitoring checklist",
-    url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb" },
+    url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb",
+    subLinks: [
+      { label: "Cleaning Form", url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb" }
+    ] },
 
-  { id: "weekly-stocktake", section: "weekly", category: "cash", icon: "📊",
+  { id: "weekly-stocktake", section: "weekly", category: "cash", icon: "chart",
     title: "STOCKTAKE SHEET: Weekly", desc: "Weekly stocktake log",
     keywords: "stocktake sheet weekly inventory",
     url: LARK + "/wiki/WlHfwrOJyiGpXfklqx6l3sqmgJh?from=from_copylink&sheet=xURcxq" },
 
-  { id: "weekly-status-report", section: "weekly", category: "reports", icon: "📝",
+  { id: "weekly-status-report", section: "weekly", category: "reports", icon: "document",
     title: "Weekly Status Report", desc: "Weekly store summary",
     keywords: "weekly status report summary",
     url: "PASTE_LINK_HERE" },
 
-  { id: "outlet-maintenance", section: "weekly", category: "reports", icon: "🛠️",
+  { id: "outlet-maintenance", section: "weekly", category: "reports", icon: "wrench",
     title: "Outlet Maintenance Tracker", desc: "Repairs & maintenance requests",
     keywords: "outlet maintenance tracker repairs",
     url: LARK + "/wiki/ArvGwkn0piNBdvkpeqBlWRRSgHd?from=from_copylink" }
 ];
+
+/* ===== Icons: simple line drawings, no downloads needed ===== */
+const ICONS = {
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  wallet: '<path d="M3 6h15v3 M3 6v13h18V9H3 M16 14h2"/>',
+  checklist: '<path d="M4 6l2 2 3-4 M12 6h8 M4 13l2 2 3-4 M12 13h8 M12 20h8"/>',
+  chart: '<path d="M4 4v16h16 M8 16v-5 M12 16V8 M16 16v-7"/>',
+  document: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7"/>',
+  wrench: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 2 3-1a4 4 0 0 1-5 5l-8 8-3-3 8-8z"/>',
+  grid: '<path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/>',
+  moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/>'
+};
+
+function iconSvg(name, size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
+    'style="vertical-align:middle">' + (ICONS[name] || ICONS.document) + '</svg>';
+}
 
 /* ===== 2. Storage (swap for a cloud database later) ===== */
 const PIN_STORAGE_KEY = "brix_hub_pinned_cards_v1"; // unchanged, so saved pins still work
@@ -84,7 +109,7 @@ function createCard(tool) {
   card.dataset.section = tool.section;
   card.dataset.category = tool.category;
 
-  find(".icon").textContent = tool.icon;
+  find(".icon").innerHTML = iconSvg(tool.icon, 28);
   find(".title").textContent = tool.title;
   find(".desc").textContent = tool.desc;
 
@@ -226,7 +251,7 @@ const themeButton = $("themeToggle");
 
 function showThemeLabel() {
   const dark = document.documentElement.dataset.theme === "dark";
-  themeButton.textContent = dark ? "☀️ Light" : "🌙 Dark";
+  themeButton.innerHTML = iconSvg(dark ? "sun" : "moon", 18) + (dark ? " Light" : " Dark");
 }
 
 themeButton.addEventListener("click", () => {
@@ -241,3 +266,114 @@ themeButton.addEventListener("click", () => {
 });
 
 showThemeLabel();
+
+/* ===== 8. Greeting and live clock (Philippine time) ===== */
+const heading = document.querySelector(".page-heading");
+const headingText = document.createElement("div");
+const greeting = document.createElement("p");
+headingText.append(greeting, ...heading.children);
+
+const clockBox = document.createElement("div");
+const clockTime = document.createElement("strong");
+const clockDate = document.createElement("span");
+clockBox.append(clockTime, clockDate);
+heading.append(headingText, clockBox);
+
+heading.style.cssText = "display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;";
+greeting.style.cssText = "font-weight:600;";
+clockBox.style.cssText = "text-align:right; margin-left:auto;";
+clockTime.style.cssText = "display:block; font-size:1.25rem; font-weight:600; font-variant-numeric:tabular-nums;";
+clockDate.style.cssText = "display:block; font-size:0.8rem; color:var(--muted);";
+
+function updateClock() {
+  const now = new Date();
+  const zone = { timeZone: "Asia/Manila" };
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { ...zone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+
+  greeting.textContent = "Good " + part + ", team!";
+  clockTime.textContent = now.toLocaleTimeString("en-PH", { ...zone, hour: "numeric", minute: "2-digit" });
+  clockDate.textContent = now.toLocaleDateString("en-PH", { ...zone, weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ===== 9. Sidebar icons ===== */
+const NAV_ITEMS = { all: ["grid", "All Tools"], cash: ["wallet", "Cash & Stock"], reports: ["document", "Reports & Ops"] };
+
+document.querySelectorAll(".nav-link").forEach((button) => {
+  const [icon, label] = NAV_ITEMS[button.dataset.category];
+  button.innerHTML = iconSvg(icon, 20) + '<span style="margin-left:10px; vertical-align:middle">' + label + "</span>";
+});
+
+/* ===== 10. Recently opened (saved on this device) ===== */
+const RECENT_KEY = "hub_recent_links";
+const RECENT_LIMIT = 4;
+
+// Every openable link, so saved entries always use the latest address.
+const ALL_LINKS = TOOLS.flatMap((tool) => [
+  ...(isPlaceholderUrl(tool.url) ? [] : [{ label: tool.title, url: tool.url, icon: tool.icon }]),
+  ...(tool.subLinks || []).map((item) => ({ label: item.label, url: item.url, icon: tool.icon }))
+]);
+
+const recentTitle = document.createElement("h2");
+recentTitle.className = "section-title";
+recentTitle.textContent = "Recently opened";
+const recentList = document.createElement("div");
+recentList.className = "sub-links";
+$("pinnedSectionTitle").before(recentTitle, recentList);
+
+function loadRecent() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderRecent() {
+  const items = loadRecent()
+    .map((label) => ALL_LINKS.find((link) => link.label === label))
+    .filter(Boolean);
+
+  recentList.textContent = "";
+  items.forEach((item) => {
+    const link = document.createElement("a");
+    link.className = "pill";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.innerHTML = iconSvg(item.icon, 18);
+    link.append("\u00a0 " + item.label);
+    recentList.appendChild(link);
+  });
+  recentTitle.hidden = items.length === 0;
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a.open-btn[href], a.pill");
+  if (!link) return;
+  const href = link.getAttribute("href");
+  const card = link.closest(".card");
+  let label;
+  if (!card) {
+    label = link.textContent.trim();
+  } else if (link.classList.contains("open-btn")) {
+    label = TOOLS.find((tool) => tool.id === card.dataset.id).title;
+  } else {
+    label = link.textContent.trim();
+  }
+  if (!ALL_LINKS.some((item) => item.label === label && item.url === href)) return;
+
+  const next = [label, ...loadRecent().filter((saved) => saved !== label)].slice(0, RECENT_LIMIT);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Storage unavailable: the link still opens.
+  }
+  setTimeout(renderRecent, 0);
+});
+
+renderRecent();
