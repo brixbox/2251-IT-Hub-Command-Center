@@ -279,11 +279,14 @@ const clockDate = document.createElement("span");
 clockBox.append(clockTime, clockDate);
 heading.append(headingText, clockBox);
 
-heading.style.cssText = "display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;";
-greeting.style.cssText = "font-weight:600;";
-clockBox.style.cssText = "text-align:right; margin-left:auto;";
-clockTime.style.cssText = "display:block; font-size:1.25rem; font-weight:600; font-variant-numeric:tabular-nums;";
-clockDate.style.cssText = "display:block; font-size:0.8rem; color:var(--muted);";
+// Greeting and clock share the first row; title and subtitle go below.
+heading.style.cssText = "display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:12px;";
+headingText.style.display = "contents";
+[...headingText.children].forEach((item) => (item.style.gridColumn = "1 / -1"));
+greeting.style.cssText = "grid-column:1; grid-row:1; font-weight:600;";
+clockBox.style.cssText = "grid-column:2; grid-row:1; text-align:right; line-height:1.3;";
+clockTime.style.cssText = "display:block; font-size:0.9rem; font-weight:600; font-variant-numeric:tabular-nums;";
+clockDate.style.cssText = "display:block; font-size:0.7rem; color:var(--muted);";
 
 function updateClock() {
   const now = new Date();
