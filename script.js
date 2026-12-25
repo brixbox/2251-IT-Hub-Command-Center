@@ -420,9 +420,9 @@ const WEEKLY_REMINDERS = {
 
 const reminder = document.createElement("section");
 reminder.setAttribute("aria-label", "Reminder for today");
-reminder.style.cssText = "margin-top:28px; padding:16px; border:2px solid #f59e0b; border-radius:12px; " +
+reminder.style.cssText = "margin-bottom:16px; padding:12px 16px; border:2px solid #f59e0b; border-radius:12px; " +
   "background:rgba(245,158,11,0.12);";
-$("emptyMessage").before(reminder); // bottom of the dashboard
+document.querySelector(".filters").before(reminder); // between statistics and filters
 
 const BELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle">' +
