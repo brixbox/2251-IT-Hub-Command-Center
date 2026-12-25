@@ -42,7 +42,10 @@ const TOOLS = [
   { id: "outlet-maintenance", section: "weekly", category: "reports", icon: "wrench",
     title: "Outlet Maintenance Tracker", desc: "Repairs & maintenance requests",
     keywords: "outlet maintenance tracker repairs",
-    url: LARK + "/wiki/ArvGwkn0piNBdvkpeqBlWRRSgHd?from=from_copylink" }
+    url: LARK + "/wiki/ArvGwkn0piNBdvkpeqBlWRRSgHd?from=from_copylink",
+    subLinks: [
+      { label: "Fit-out Form", url: "https://zuscoffee.sg.larksuite.com/share/base/form/shrlghQiLjEgTPWqEqpGrqs3Brh?chunked=false" }
+    ] }
 ];
 
 /* ===== Icons: simple line drawings, no downloads needed ===== */
