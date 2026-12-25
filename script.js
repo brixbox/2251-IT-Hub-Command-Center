@@ -420,20 +420,20 @@ const WEEKLY_REMINDERS = {
 
 const reminder = document.createElement("section");
 reminder.setAttribute("aria-label", "Reminder for today");
-reminder.style.cssText = "margin-bottom:16px; padding:12px 16px; border:2px solid #f59e0b; border-radius:12px; " +
-  "background:rgba(245,158,11,0.12);";
+reminder.style.cssText = "margin-bottom:12px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
+  "background:rgba(245,158,11,0.12); animation:fade-up 0.8s ease-out 0.35s backwards;";
 document.querySelector(".filters").before(reminder); // between statistics and filters
 
-const BELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" ' +
+const BELL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle">' +
   '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg>';
 
 function showReminder() {
   const today = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Manila" }).format(new Date());
   const tasks = [WEEKLY_REMINDERS[today], DAILY_REMINDER].filter(Boolean);
-  reminder.innerHTML = '<h2 style="font-size:1rem">' + BELL +
+  reminder.innerHTML = '<h2 style="font-size:0.75rem">' + BELL +
     ' <span style="vertical-align:middle">REMINDER FOR TODAY (' + today + ")</span></h2>" +
-    '<ul style="margin:8px 0 0 20px">' + tasks.map((task) => "<li>" + task + "</li>").join("") + "</ul>";
+    '<ul style="margin:4px 0 0 18px; font-size:0.75rem">' + tasks.map((task) => "<li>" + task + "</li>").join("") + "</ul>";
   reminder.hidden = tasks.length === 0;
 }
 
