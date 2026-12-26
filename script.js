@@ -142,7 +142,7 @@ function createCard(tool) {
       copyButton.textContent = "Add URL first";
     } else {
       try {
-        await navigator.clipboard.writeText(tool.url);
+        await navigator.clipboard.writeText(new URL(tool.url, location.href).href);
         copyButton.textContent = "Copied!";
       } catch {
         copyButton.textContent = "Copy failed";
@@ -420,7 +420,7 @@ const WEEKLY_REMINDERS = {
 
 const reminder = document.createElement("section");
 reminder.setAttribute("aria-label", "Reminder for today");
-reminder.style.cssText = "margin-bottom:48px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
+reminder.style.cssText = "margin-bottom:24px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
   "background:rgba(245,158,11,0.12); animation:fade-up 0.8s ease-out 0.35s backwards;";
 document.querySelector(".filters").before(reminder); // between statistics and filters
 
@@ -458,3 +458,32 @@ document.addEventListener("click", (event) => {
     { duration: PIN_ANIMATION_MS, easing: "ease-out" }
   );
 });
+
+/* ===== 15. Schaerer 3D Guide: its own button and menu link ===== */
+function guideLink(className, css, html) {
+  const link = document.createElement("a");
+  link.href = "schaerer-barista.html";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.className = className;
+  link.style.cssText = css;
+  link.innerHTML = html;
+  return link;
+}
+
+const CUP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">' +
+  '<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z M17 11h1a3 3 0 0 1 0 6h-2 M8 3v3 M12 3v3"/></svg>';
+
+// Unique button on the dashboard
+document.querySelector(".filters").before(guideLink("",
+  "display:flex; align-items:center; gap:12px; margin-bottom:48px; padding:14px 18px; border-radius:14px; " +
+  "text-decoration:none; color:#ffffff; background:linear-gradient(120deg, #273880, #b45309); " +
+  "box-shadow:0 6px 16px rgba(39,56,128,0.3); animation:fade-up 0.8s ease-out 0.35s backwards;",
+  CUP + '<span style="flex:1"><strong style="display:block">Schaerer Barista 3D Guide</strong>' +
+  '<small>Kilalanin ang machine at mag-quiz</small></span><span aria-hidden="true">›</span>'));
+
+// Link inside the burger menu
+document.querySelector("#sidebar nav").appendChild(guideLink("nav-link", "text-decoration:none;",
+  CUP.replace(/28/g, "20").replace("flex-shrink:0", "vertical-align:middle") +
+  '<span style="margin-left:10px; vertical-align:middle">3D Barista Guide</span>'));
