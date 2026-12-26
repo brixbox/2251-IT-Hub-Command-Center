@@ -35,12 +35,14 @@ body.dark{background:#14181d;color:#e7ebef}
 @media(max-width:860px){.quiz .stage{height:56vh}}
 #score{display:none;position:absolute;left:10px;bottom:10px;padding:8px 16px;border-radius:12px;background:#273880;color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .quiz #score{display:block}
+#back{font:600 14px system-ui,sans-serif;padding:10px 12px;border-radius:9px;background:#273880;color:#fff;text-decoration:none}
+@media(max-width:860px){#back{font-size:12px;padding:8px 9px}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><div id="score"></div>
+    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><div id="score"></div>
   </div>
   <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><ul id="list"></ul></aside>
 </div>
@@ -81,6 +83,19 @@ function decal(px,py,w,h,draw){ // flat drawing placed on a surface
 const text = (px,py,w,h,str,color,font,z) => decal(px,py,w,h,g => { g.fillStyle=color; g.font=font; g.textAlign="center"; g.textBaseline="middle"; g.fillText(str,w/2,h/2); }).position.z = z;
 function cup(px,py,z,size=1){ decal(px,py,10*size,11*size,g => { g.scale(size,size); g.fillStyle="#22262b"; g.fillRect(2,3,6,6); g.fillRect(1,2,8,1); }).position.z = z; }
 
+// Box with rounded corners (radius in photo pixels)
+function rbox(l,t,r,b,d,z,radius,m){
+  const w = (r-l)*1.5, h = (b-t)*1.5, k = radius*1.5, x = -w/2, y = -h/2, e = 4;
+  const sh = new THREE.Shape();
+  sh.moveTo(x, y); sh.lineTo(x+w, y);
+  sh.lineTo(x+w, y+h-k); sh.quadraticCurveTo(x+w, y+h, x+w-k, y+h);
+  sh.lineTo(x+k, y+h); sh.quadraticCurveTo(x, y+h, x, y+h-k);
+  sh.lineTo(x, y);
+  const geo = new THREE.ExtrudeGeometry(sh, {depth:d-2*e, bevelThickness:e, bevelSize:e, bevelOffset:-e, bevelSegments:4, curveSegments:12});
+  geo.center();
+  return add(geo, m, X((l+r)/2), Y((t+b)/2), z);
+}
+
 /* ---------- Body ---------- */
 box(20,74,480,300,300,-60,black);                 // rear body
 box(18,70,482,83,450,0,black);                    // top frame
@@ -112,38 +127,38 @@ function part(name, desc, pin, build){
 const key = (px,py,size) => () => { box(px-8,py-8,px+8,py+8,2,221,white); cup(px,py,224,size); };
 const pill = px => () => { box(px-28,104,px+28,117,6,222,dark); [-13,13].forEach(o => { box(px+o-11,106,px+o+11,115,4,225,chrome); cup(px+o,110.5,228,.75); }); };
 
-part("Bean hoppers","Two bean hoppers on top for different types of coffee.",[250,40],() => [176,310].forEach(px => {
-  box(px-48,48,px+48,70,110,-20,bean); box(px-56,24,px+56,70,130,-20,glass); box(px-57,19,px+57,26,134,-20,chrome); }));
+part("Bean hoppers","Hold the coffee beans.",[250,40],() => [176,310].forEach(px => {
+  box(px-48,48,px+48,70,70,-20,bean); rbox(px-56,22,px+56,70,85,-20,14,glass); add(new THREE.SphereGeometry(1,40,20), chrome, X(px), Y(22), -20).scale.set(48*1.5, 6*1.5, 42); }));
 // One button of the left pair: o = -13 (left) or 13 (right)
 const half = o => { box(64+o-11,106,64+o+11,115,4,225,chrome); cup(64+o,110.5,228,.75); };
-part("Milk button","Left button of the pair at the top left.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
-part("Milk foam button","Right button of the pair at the top left.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
-part("Hot water button","Button at the top right.",[383,134],pill(383));
-part("External grinder button","Button above the row of three buttons.",[181,98],key(181,122,.9));
-part("Ristretto button","First button in the row of three.",[128,162],key(136,141,.8));
-part("Espresso button","Middle button in the row of three.",[154,162],key(158,141,1));
-part("Keto button","Third button in the row of three.",[180,162],key(180,141,1.2));
-part("Touchscreen panel","Touch display for operation and beverage settings.",[250,98],() => {
+part("Milk button","Heats milk using the Autosteam wand.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
+part("Milk foam button","Foams milk using the Autosteam wand.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
+part("Hot water button","Dispenses hot water, so place a container under the outlet first.",[383,134],pill(383));
+part("External grinder button","Turns off the internal grinder so you can add your own ground coffee.",[181,98],key(181,122,.9));
+part("Ristretto button","Brews a ristretto.",[128,162],key(136,141,.8));
+part("Espresso button","Brews an espresso.",[154,162],key(158,141,1));
+part("Keto button","Brews the Keto drink programmed on the machine.",[180,162],key(180,141,1.2));
+part("Touchscreen panel","Shows machine status, menus and settings.",[250,98],() => {
   box(215,112,287,149,6,222,black);
   decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
-part("Powersteam knob","Round knob at the top right for manual steam.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
+part("Powersteam knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
 const wand = (px,dir) => () => { rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); };
-part("Autosteam outlet","Left steam wand with automatic milk steaming.",[50,270],wand(72,1));
-part("Brewing group with portafilter","Two group heads where the portafilters are attached.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
+part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],wand(72,1));
+part("Brewing group with portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
-part("Pressure bar","Two pressure gauges in the center.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
+part("Pressure bar","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
-part("Hot water outlet","Hot water spout on the right side.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
-part("Powersteam outlet","Manual steam wand on the right for texturing milk.",[458,270],wand(424,-1));
-part("SteamJet (cup warmer)","Center strip on the drip tray that warms cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
-part("Drip grids","Stainless grates at the bottom that catch water and coffee.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
+part("Hot water outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
+part("Powersteam outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],wand(424,-1));
+part("SteamJet (cup warmer)","Warms upside-down cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
+part("Drip grids","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
   box(l,340,r,348,160,170,steel); for(let z=105; z<=240; z+=15) box(l+4,338,r-4,340,5,z,dark); }));
 
 // Name labels on the hoppers
 [[176,"Boss"],[310,"Lydia"]].forEach(([px,name]) => decal(px,48,56,18,g => {
-  g.fillStyle="#fff"; g.fillRect(0,0,56,18); g.fillStyle="#273880"; g.font="bold 13px sans-serif";
-  g.textAlign="center"; g.textBaseline="middle"; g.fillText(name,28,10); }).position.z = 47);
+  g.fillStyle="#fff"; g.beginPath(); g.moveTo(8,0); g.arcTo(56,0,56,18,8); g.arcTo(56,18,0,18,8); g.arcTo(0,18,0,0,8); g.arcTo(0,0,56,0,8); g.fill(); g.fillStyle="#273880"; g.font="bold 13px sans-serif";
+  g.textAlign="center"; g.textBaseline="middle"; g.fillText(name,28,10); }).position.z = 25);
 
 // Right-side buttons are the same as the left side, so tapping them selects the same part
 [["External grinder button",318,122,.9],["Ristretto button",318,141,.8],["Espresso button",340,141,1],["Keto button",362,141,1.2]].forEach(([name,px,py,size]) => {
@@ -203,21 +218,30 @@ function summaryBack(){
   $("info").appendChild(document.createElement("br"));
   $("info").appendChild(b);
 }
+function intro(){
+  target = null; show(null); showScore();
+  $("info").innerHTML = "<b>How to play</b>" +
+    "<p style='text-align:left; font-size:14px'>1. Read the part name.<br>2. Tap that part on the machine.<br>" +
+    "3. <span style='color:#1f9d4f'>Green</span> is the correct part; blinking <span style='color:#d10000'>red</span> is your wrong tap.<br>" +
+    "4. Press Next to continue.</p><button id='start'>Start quiz</button>";
+  $("start").onclick = ask;
+}
 function pick(p){
   if(mode === "study") return show(p);
   if(done || !target) return;
   done = true; const ok = p === target; if(ok) score++; else missed.push({answer:target, tapped:p});
   showScore();
   show(target);
-  if(!ok){ paint(p, 0xffa0a0, 0xff7070); pins[p.n-1].visible = true; }
-  $("info").innerHTML = (ok ? "✅ Correct! " : "❌ Correct answer: ") + "<b>" + target.name + "</b><br><br><button id='next'>Next</button>";
+  if(!ok){ paint(p, 0xff2b2b, 0xd10000);
+    lit.forEach(m => { if(m.material.color.getHex() === 0xff2b2b) m.material.userData.wrong = true; }); pins[p.n-1].visible = true; }
+  $("info").innerHTML = (ok ? "✅ Correct! " : "❌ Correct answer: ") + "<b>" + target.name + "</b><p style='font-size:14px; text-align:left'>" + target.desc + "</p><button id='next'>Next</button>";
   $("next").onclick = ask;
 }
 parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => pick(p); $("list").appendChild(li); });
 function setMode(m){
   mode = m; document.body.classList.toggle("quiz", m === "quiz"); resize(); ["study","quiz"].forEach(id => $(id).setAttribute("aria-pressed", id === m));
   pins.forEach(s => s.visible = m === "study"); $("list").hidden = m === "quiz";
-  if(m === "quiz"){ score = 0; missed = []; left = parts.slice(); ask(); } else { show(null); front(); }
+  if(m === "quiz"){ score = 0; missed = []; left = parts.slice(); intro(); } else { show(null); front(); }
 }
 $("study").onclick = () => setMode("study"); $("quiz").onclick = () => setMode("quiz");
 $("front").onclick = front;
@@ -240,7 +264,12 @@ addEventListener("resize", () => { resize(); front(); });
 resize(); show(null); front(); camera.position.copy(goal.pos); controls.target.copy(goal.look);
 (function loop(){
   if(goal){ camera.position.lerp(goal.pos, .07); controls.target.lerp(goal.look, .07); if(camera.position.distanceTo(goal.pos) < 1) goal = null; }
-  lit.forEach(m => m.material.emissiveIntensity = .55 + .35*Math.sin(Date.now()/250)); // gentle blink
+  lit.forEach(m => {
+    if(m.material.userData.wrong){ // wrong answer: stronger blink (bigger number = slower)
+      const v = (Math.sin(Date.now()/140) + 1) / 2;
+      m.material.color.setRGB(.45 + .55*v, .08, .08); m.material.emissiveIntensity = .15 + .85*v;
+    } else m.material.emissiveIntensity = .55 + .35*Math.sin(Date.now()/250); // gentle blink
+  });
   controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
 })();
 controls.addEventListener("start", () => goal = null);
