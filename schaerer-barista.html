@@ -14,18 +14,33 @@ button[aria-pressed=true]{background:#1b2430;color:#fff}
 aside{background:#fff;border-left:1px solid #d5dae0;overflow:auto;padding:18px}
 h1{font-size:22px;margin:0 0 12px}.box{background:#f4f6f8;border:1px solid #d5dae0;border-radius:10px;padding:12px;margin-bottom:14px}
 ul{list-style:none;margin:0;padding:0}li{padding:8px;border-bottom:1px solid #d5dae0;cursor:pointer}li.on{background:#fdf0c2;font-weight:600}
-@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.stage{height:60vh}}
+@media(max-width:860px){
+  .app{display:block;height:auto}
+  .stage{position:sticky;top:0;height:52vh;z-index:2}
+  .bar{gap:4px;top:6px;left:6px;right:6px}.bar button{font-size:12px;padding:8px 9px}
+  aside{border-left:0;border-top:1px solid #d5dae0;padding:10px 12px;min-height:48vh}
+  h1{display:none}.box{font-size:14px}li{padding:12px 8px}
+}
 body.dark{background:#14181d;color:#e7ebef}
 .dark aside,.dark button{background:#1b2027;color:#e7ebef;border-color:#374151}
 .dark .box{background:#222831;border-color:#374151}
 .dark li{border-color:#374151}.dark li.on{background:#5c3b0a}
 .dark button[aria-pressed=true]{background:#3b52b4;color:#fff}
+#theme{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.quiz .app{display:block;height:auto}
+.quiz .stage{height:68vh}
+.quiz aside{border:0;background:transparent;max-width:560px;margin:0 auto;padding:12px}
+.quiz aside h1{display:none}
+.quiz .box{font-size:17px;text-align:center}
+@media(max-width:860px){.quiz .stage{height:56vh}}
+#score{display:none;position:absolute;left:10px;bottom:10px;padding:8px 16px;border-radius:12px;background:#273880;color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.quiz #score{display:block}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button><button id="theme"></button></div>
+    <div class="bar"><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><div id="score"></div>
   </div>
   <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><ul id="list"></ul></aside>
 </div>
@@ -92,37 +107,37 @@ function part(name, desc, pin, build){
   x.fillStyle="#273880"; x.beginPath(); x.arc(32,32,30,0,7); x.fill();
   x.fillStyle="#fff"; x.font="bold 32px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(n,32,34);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false}));
-  s.position.set(X(pin[0]), Y(pin[1]), 270); s.scale.set(21,21,1); s.renderOrder = 9; scene.add(s); pins.push(s);
+  s.position.set(X(pin[0]), Y(pin[1]), 270); s.scale.setScalar(innerWidth < 600 ? 29 : 21); s.renderOrder = 9; scene.add(s); pins.push(s);
 }
 const key = (px,py,size) => () => { box(px-8,py-8,px+8,py+8,2,221,white); cup(px,py,224,size); };
 const pill = px => () => { box(px-28,104,px+28,117,6,222,dark); [-13,13].forEach(o => { box(px+o-11,106,px+o+11,115,4,225,chrome); cup(px+o,110.5,228,.75); }); };
 
-part("Bean hoppers","Dalawang bean hoppers sa itaas para sa magkaibang uri ng kape.",[250,40],() => [176,310].forEach(px => {
+part("Bean hoppers","Two bean hoppers on top for different types of coffee.",[250,40],() => [176,310].forEach(px => {
   box(px-48,48,px+48,70,110,-20,bean); box(px-56,24,px+56,70,130,-20,glass); box(px-57,19,px+57,26,134,-20,chrome); }));
 // One button of the left pair: o = -13 (left) or 13 (right)
 const half = o => { box(64+o-11,106,64+o+11,115,4,225,chrome); cup(64+o,110.5,228,.75); };
-part("Milk button","Kaliwang button sa pares sa kaliwang itaas.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
-part("Milk foam button","Kanang button sa pares sa kaliwang itaas.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
-part("Hot water button","Button sa kanang itaas.",[383,134],pill(383));
-part("External grinder button","Button sa itaas ng hilera ng tatlong button.",[181,98],key(181,122,.9));
-part("Ristretto button","Unang button sa hilera ng tatlo.",[128,162],key(136,141,.8));
-part("Espresso button","Gitnang button sa hilera ng tatlo.",[154,162],key(158,141,1));
-part("Keto button","Ikatlong button sa hilera ng tatlo.",[180,162],key(180,141,1.2));
-part("Touchscreen panel","Touch display para sa operation at beverage settings.",[250,98],() => {
+part("Milk button","Left button of the pair at the top left.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
+part("Milk foam button","Right button of the pair at the top left.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
+part("Hot water button","Button at the top right.",[383,134],pill(383));
+part("External grinder button","Button above the row of three buttons.",[181,98],key(181,122,.9));
+part("Ristretto button","First button in the row of three.",[128,162],key(136,141,.8));
+part("Espresso button","Middle button in the row of three.",[154,162],key(158,141,1));
+part("Keto button","Third button in the row of three.",[180,162],key(180,141,1.2));
+part("Touchscreen panel","Touch display for operation and beverage settings.",[250,98],() => {
   box(215,112,287,149,6,222,black);
   decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
-part("Powersteam knob","Bilog na pihitan sa kanang itaas para sa manual steam.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
+part("Powersteam knob","Round knob at the top right for manual steam.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
 const wand = (px,dir) => () => { rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); };
-part("Autosteam outlet","Steam wand sa kaliwa na may automatic milk steaming.",[50,270],wand(72,1));
-part("Brewing group with portafilter","Dalawang group head kung saan ikinakabit ang portafilter.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
+part("Autosteam outlet","Left steam wand with automatic milk steaming.",[50,270],wand(72,1));
+part("Brewing group with portafilter","Two group heads where the portafilters are attached.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
-part("Pressure bar","Dalawang pressure gauge sa gitna.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
+part("Pressure bar","Two pressure gauges in the center.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
-part("Hot water outlet","Labasan ng mainit na tubig sa kanang bahagi.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
-part("Powersteam outlet","Manual steam wand sa kanan para sa pag-texture ng gatas.",[458,270],wand(424,-1));
-part("SteamJet (cup warmer)","Gitnang strip sa drip tray na nagpapainit ng tasa gamit ang steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
-part("Drip grids","Stainless grates sa ibaba na sumasalo ng tubig at kape.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
+part("Hot water outlet","Hot water spout on the right side.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
+part("Powersteam outlet","Manual steam wand on the right for texturing milk.",[458,270],wand(424,-1));
+part("SteamJet (cup warmer)","Center strip on the drip tray that warms cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
+part("Drip grids","Stainless grates at the bottom that catch water and coffee.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
   box(l,340,r,348,160,170,steel); for(let z=105; z<=240; z+=15) box(l+4,338,r-4,340,5,z,dark); }));
 
 // Name labels on the hoppers
@@ -142,36 +157,40 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const go = (pos, look) => goal = {pos, look};
 function frontDistance(){ const t = Math.tan(Math.PI/12); return Math.max(660/(2*t), 760/(2*t*camera.aspect)) + 220; }
 const front = () => go(V(0,290,frontDistance()), V(0,285,0));
-function show(p){
-  lit.forEach(m => m.material = m.userData.original); lit = [];
-  if(p) [p.g, ...parts.twins.filter(g => g.userData.n === p.n)].forEach(g => g.traverse(m => {
+function paint(p, color, glow){
+  [p.g, ...parts.twins.filter(g => g.userData.n === p.n)].forEach(g => g.traverse(m => {
     if(!m.isMesh || !m.material.emissive) return;
     m.userData.original = m.material;
-    m.material = new THREE.MeshStandardMaterial({color:0xff7a00, emissive:0xff6a00, roughness:.5});
+    m.material = new THREE.MeshStandardMaterial({color, emissive:glow, roughness:.5});
     lit.push(m);
   }));
+}
+function show(p){
+  lit.forEach(m => m.material = m.userData.original); lit = [];
+  if(p) mode === "quiz" ? paint(p, 0x35c46a, 0x1f9d4f) : paint(p, 0xff7a00, 0xff6a00);
   pins.forEach((pin,i) => pin.visible = p ? p.n === i+1 : mode === "study");
   [...$("list").children].forEach((li,i) => li.className = p && p.n === i+1 ? "on" : "");
-  if(!p){ $("info").textContent = "I-tap ang number sa machine o sa listahan."; return; }
+  if(!p){ $("info").textContent = "Tap a number on the machine or in the list."; return; }
   const b = new THREE.Box3().setFromObject(p.g).expandByScalar(6), c = b.getCenter(V());
   $("info").innerHTML = "<b>" + p.n + ". " + p.name + "</b><br>" + p.desc;
   const s = b.getSize(V()); go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
 }
+const showScore = () => $("score").textContent = "Score: " + score + " / " + parts.length;
 function ask(){
   done = false;
   if(!left.length) return summary();
   target = left.splice(Math.random()*left.length|0, 1)[0];
-  show(null); front(); $("info").textContent = "Tap: " + target.name + "  (Score: " + score + ")";
+  show(null); front(); showScore(); $("info").textContent = "Tap: " + target.name;
 }
 function summary(){
   target = null; show(null);
   const box = $("info");
-  box.innerHTML = "<b>Tapos na! Score: " + score + " / " + parts.length + "</b><br>" +
-    (missed.length ? "Balikan ang mga ito (pindutin para makita):" : "Perfect! Walang mali. 🎉");
+  box.innerHTML = "<b>Finished! Score: " + score + " / " + parts.length + "</b><br>" +
+    (missed.length ? "Review these (tap to see):" : "Perfect! No mistakes. 🎉");
   missed.forEach(({answer, tapped}) => {
     const b = document.createElement("button");
     b.style.cssText = "display:block; width:100%; text-align:left; margin-top:6px";
-    b.textContent = answer.n + ". " + answer.name + " (ang pinindot mo: " + tapped.name + ")";
+    b.textContent = answer.n + ". " + answer.name + " (you tapped: " + tapped.name + ")";
     b.onclick = () => { show(answer); summaryBack(); };
     box.appendChild(b);
   });
@@ -179,7 +198,7 @@ function summary(){
 // After viewing a missed part, offer a way back to the list
 function summaryBack(){
   const b = document.createElement("button");
-  b.textContent = "Bumalik sa listahan"; b.style.marginTop = "8px";
+  b.textContent = "Back to the list"; b.style.marginTop = "8px";
   b.onclick = summary;
   $("info").appendChild(document.createElement("br"));
   $("info").appendChild(b);
@@ -188,13 +207,15 @@ function pick(p){
   if(mode === "study") return show(p);
   if(done || !target) return;
   done = true; const ok = p === target; if(ok) score++; else missed.push({answer:target, tapped:p});
+  showScore();
   show(target);
-  $("info").innerHTML = (ok ? "✅ Tama! " : "❌ Ang tamang sagot: ") + "<b>" + target.name + "</b><br><br><button id='next'>Next</button>";
+  if(!ok){ paint(p, 0xffa0a0, 0xff7070); pins[p.n-1].visible = true; }
+  $("info").innerHTML = (ok ? "✅ Correct! " : "❌ Correct answer: ") + "<b>" + target.name + "</b><br><br><button id='next'>Next</button>";
   $("next").onclick = ask;
 }
 parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => pick(p); $("list").appendChild(li); });
 function setMode(m){
-  mode = m; ["study","quiz"].forEach(id => $(id).setAttribute("aria-pressed", id === m));
+  mode = m; document.body.classList.toggle("quiz", m === "quiz"); resize(); ["study","quiz"].forEach(id => $(id).setAttribute("aria-pressed", id === m));
   pins.forEach(s => s.visible = m === "study"); $("list").hidden = m === "quiz";
   if(m === "quiz"){ score = 0; missed = []; left = parts.slice(); ask(); } else { show(null); front(); }
 }
@@ -228,7 +249,8 @@ controls.addEventListener("start", () => goal = null);
 function setTheme(dark){
   document.body.classList.toggle("dark", dark);
   scene.background.set(dark ? 0x1b2028 : 0xeceff2);
-  $("theme").textContent = dark ? "Light mode" : "Dark mode";
+  $("theme").textContent = dark ? "☀︎" : "☾";
+  $("theme").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
 }
 let saved = null;
 try { saved = localStorage.getItem("hub_theme"); } catch {}
