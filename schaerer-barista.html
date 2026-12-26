@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schaerer Barista — 3D Guide & Quiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eceff2;color:#1b2430}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100vh}
+.stage{position:relative;min-height:0}#view{display:block;width:100%;height:100%;touch-action:none}
+.bar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px system-ui,sans-serif;padding:10px 12px;border:1px solid #d5dae0;border-radius:9px;background:#fff;color:#1b2430;cursor:pointer}
+button[aria-pressed=true]{background:#1b2430;color:#fff}
+aside{background:#fff;border-left:1px solid #d5dae0;overflow:auto;padding:18px}
+h1{font-size:22px;margin:0 0 12px}.box{background:#f4f6f8;border:1px solid #d5dae0;border-radius:10px;padding:12px;margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0}li{padding:8px;border-bottom:1px solid #d5dae0;cursor:pointer}li.on{background:#fdf0c2;font-weight:600}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.stage{height:60vh}}
+body.dark{background:#14181d;color:#e7ebef}
+.dark aside,.dark button{background:#1b2027;color:#e7ebef;border-color:#374151}
+.dark .box{background:#222831;border-color:#374151}
+.dark li{border-color:#374151}.dark li.on{background:#5c3b0a}
+.dark button[aria-pressed=true]{background:#3b52b4;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage"><canvas id="view"></canvas>
+    <div class="bar"><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button><button id="theme"></button></div>
+  </div>
+  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><ul id="list"></ul></aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Positions are in PHOTO PIXELS (500px wide picture), so they are easy to adjust.
+const X = px => (px - 250) * 1.5, Y = py => (403 - py) * 1.5;
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({canvas:$("view"), antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeceff2);
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 6000);
+const controls = new THREE.OrbitControls(camera, $("view")); controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a929b, .95));
+const sun = new THREE.DirectionalLight(0xffffff, .6); sun.position.set(400, 900, 900); scene.add(sun);
+
+const mat = (color, metalness=.2, roughness=.4) => new THREE.MeshStandardMaterial({color, metalness, roughness});
+const black = mat(0x17191d), white = mat(0xe9ebee,.1,.3), steel = mat(0xaab0b7,.6,.32), chrome = mat(0xe4e8ec,.8,.18), dark = mat(0x3a3f46), bean = mat(0x2e1d12,0,.9);
+const glass = new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.25});
+
+let group = scene;
+function add(geo, m, x, y, z){ const o = new THREE.Mesh(geo, m); o.position.set(x,y,z); group.add(o); return o; }
+// box(left, top, right, bottom in photo pixels, depth, z of centre)
+const box = (l,t,r,b,d,z,m) => add(new THREE.BoxGeometry((r-l)*1.5,(b-t)*1.5,d), m, X((l+r)/2), Y((t+b)/2), z);
+const disc = (px,py,r,d,z,m) => { const o = add(new THREE.CylinderGeometry(r*1.5,r*1.5,d,32), m, X(px), Y(py), z); o.rotation.x = Math.PI/2; return o; };
+function rod(a, b, r, m){ // a, b = [px, py, z]
+  const p = new THREE.Vector3(X(a[0]),Y(a[1]),a[2]), q = new THREE.Vector3(X(b[0]),Y(b[1]),b[2]), v = q.clone().sub(p);
+  const o = add(new THREE.CylinderGeometry(r*1.5,r*1.5,v.length(),18), m, 0,0,0);
+  o.position.copy(p).add(q).multiplyScalar(.5);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), v.normalize());
+}
+function decal(px,py,w,h,draw){ // flat drawing placed on a surface
+  const c = document.createElement("canvas"); c.width = w*8; c.height = h*8;
+  const g = c.getContext("2d"); g.scale(8,8); draw(g);
+  return add(new THREE.PlaneGeometry(w*1.5,h*1.5), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true}), X(px), Y(py), 0);
+}
+const text = (px,py,w,h,str,color,font,z) => decal(px,py,w,h,g => { g.fillStyle=color; g.font=font; g.textAlign="center"; g.textBaseline="middle"; g.fillText(str,w/2,h/2); }).position.z = z;
+function cup(px,py,z,size=1){ decal(px,py,10*size,11*size,g => { g.scale(size,size); g.fillStyle="#22262b"; g.fillRect(2,3,6,6); g.fillRect(1,2,8,1); }).position.z = z; }
+
+/* ---------- Body ---------- */
+box(20,74,480,300,300,-60,black);                 // rear body
+box(18,70,482,83,450,0,black);                    // top frame
+box(24,82,476,178,40,200,white);                  // white front panel
+box(24,178,476,186,60,195,black);
+box(34,186,466,298,10,95,steel);                  // back wall
+[[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,270,85,black));
+box(18,348,482,390,90,200,steel);                 // front steel base
+[62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
+text(68,93,56,14,"schaerer","#1b2430","700 12px sans-serif",221);
+text(250,167,50,13,"barista","#1b2430","500 11px sans-serif",221);
+box(236,173,264,175,1,221,mat(0xc8321e));
+[[215,362],[285,362]].forEach(([px,py]) => decal(px,py,56,20,g => { g.fillStyle="#fff"; g.fillRect(0,0,56,20); g.fillStyle="#222"; g.fillRect(2,2,52,4); g.fillStyle="#999"; for(let i=9;i<19;i+=3) g.fillRect(3,i,48,1); }).position.z = 246);
+[[245,210],[405,215],[405,245]].forEach(([px,py]) => decal(px,py,26,22,g => { g.fillStyle="#fff"; g.fillRect(0,0,26,22); g.fillStyle="#999"; for(let i=4;i<20;i+=3) g.fillRect(2,i,22,1); }).position.z = 101);
+
+/* ---------- Parts ---------- */
+const parts = [], pins = [];
+// part(name, description, pin position [px,py], build function)
+function part(name, desc, pin, build){
+  const g = new THREE.Group(), n = parts.length + 1;
+  scene.add(g); group = g; build(); group = scene;
+  g.userData.n = n; parts.push({n,name,desc,g});
+  const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+  x.fillStyle="#273880"; x.beginPath(); x.arc(32,32,30,0,7); x.fill();
+  x.fillStyle="#fff"; x.font="bold 32px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(n,32,34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false}));
+  s.position.set(X(pin[0]), Y(pin[1]), 270); s.scale.set(21,21,1); s.renderOrder = 9; scene.add(s); pins.push(s);
+}
+const key = (px,py,size) => () => { box(px-8,py-8,px+8,py+8,2,221,white); cup(px,py,224,size); };
+const pill = px => () => { box(px-28,104,px+28,117,6,222,dark); [-13,13].forEach(o => { box(px+o-11,106,px+o+11,115,4,225,chrome); cup(px+o,110.5,228,.75); }); };
+
+part("Bean hoppers","Dalawang bean hoppers sa itaas para sa magkaibang uri ng kape.",[250,40],() => [176,310].forEach(px => {
+  box(px-48,48,px+48,70,110,-20,bean); box(px-56,24,px+56,70,130,-20,glass); box(px-57,19,px+57,26,134,-20,chrome); }));
+// One button of the left pair: o = -13 (left) or 13 (right)
+const half = o => { box(64+o-11,106,64+o+11,115,4,225,chrome); cup(64+o,110.5,228,.75); };
+part("Milk button","Kaliwang button sa pares sa kaliwang itaas.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
+part("Milk foam button","Kanang button sa pares sa kaliwang itaas.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
+part("Hot water button","Button sa kanang itaas.",[383,134],pill(383));
+part("External grinder button","Button sa itaas ng hilera ng tatlong button.",[181,98],key(181,122,.9));
+part("Ristretto button","Unang button sa hilera ng tatlo.",[128,162],key(136,141,.8));
+part("Espresso button","Gitnang button sa hilera ng tatlo.",[154,162],key(158,141,1));
+part("Keto button","Ikatlong button sa hilera ng tatlo.",[180,162],key(180,141,1.2));
+part("Touchscreen panel","Touch display para sa operation at beverage settings.",[250,98],() => {
+  box(215,112,287,149,6,222,black);
+  decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
+part("Powersteam knob","Bilog na pihitan sa kanang itaas para sa manual steam.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
+const wand = (px,dir) => () => { rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); };
+part("Autosteam outlet","Steam wand sa kaliwa na may automatic milk steaming.",[50,270],wand(72,1));
+part("Brewing group with portafilter","Dalawang group head kung saan ikinakabit ang portafilter.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
+  disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
+  rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
+part("Pressure bar","Dalawang pressure gauge sa gitna.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
+  decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
+part("Hot water outlet","Labasan ng mainit na tubig sa kanang bahagi.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
+part("Powersteam outlet","Manual steam wand sa kanan para sa pag-texture ng gatas.",[458,270],wand(424,-1));
+part("SteamJet (cup warmer)","Gitnang strip sa drip tray na nagpapainit ng tasa gamit ang steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
+part("Drip grids","Stainless grates sa ibaba na sumasalo ng tubig at kape.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
+  box(l,340,r,348,160,170,steel); for(let z=105; z<=240; z+=15) box(l+4,338,r-4,340,5,z,dark); }));
+
+// Name labels on the hoppers
+[[176,"Boss"],[310,"Lydia"]].forEach(([px,name]) => decal(px,48,56,18,g => {
+  g.fillStyle="#fff"; g.fillRect(0,0,56,18); g.fillStyle="#273880"; g.font="bold 13px sans-serif";
+  g.textAlign="center"; g.textBaseline="middle"; g.fillText(name,28,10); }).position.z = 47);
+
+// Right-side buttons are the same as the left side, so tapping them selects the same part
+[["External grinder button",318,122,.9],["Ristretto button",318,141,.8],["Espresso button",340,141,1],["Keto button",362,141,1.2]].forEach(([name,px,py,size]) => {
+  const g = new THREE.Group(); scene.add(g); group = g; key(px,py,size)(); group = scene;
+  const match = parts.find(p => p.name === name); g.userData.n = match.n; parts.twins = (parts.twins || []).concat(g);
+});
+
+/* ---------- Camera, list, quiz ---------- */
+let goal, mode = "study", target, score, left, done, lit = [], missed = [];
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const go = (pos, look) => goal = {pos, look};
+function frontDistance(){ const t = Math.tan(Math.PI/12); return Math.max(660/(2*t), 760/(2*t*camera.aspect)) + 220; }
+const front = () => go(V(0,290,frontDistance()), V(0,285,0));
+function show(p){
+  lit.forEach(m => m.material = m.userData.original); lit = [];
+  if(p) [p.g, ...parts.twins.filter(g => g.userData.n === p.n)].forEach(g => g.traverse(m => {
+    if(!m.isMesh || !m.material.emissive) return;
+    m.userData.original = m.material;
+    m.material = new THREE.MeshStandardMaterial({color:0xff7a00, emissive:0xff6a00, roughness:.5});
+    lit.push(m);
+  }));
+  pins.forEach((pin,i) => pin.visible = p ? p.n === i+1 : mode === "study");
+  [...$("list").children].forEach((li,i) => li.className = p && p.n === i+1 ? "on" : "");
+  if(!p){ $("info").textContent = "I-tap ang number sa machine o sa listahan."; return; }
+  const b = new THREE.Box3().setFromObject(p.g).expandByScalar(6), c = b.getCenter(V());
+  $("info").innerHTML = "<b>" + p.n + ". " + p.name + "</b><br>" + p.desc;
+  const s = b.getSize(V()); go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
+}
+function ask(){
+  done = false;
+  if(!left.length) return summary();
+  target = left.splice(Math.random()*left.length|0, 1)[0];
+  show(null); front(); $("info").textContent = "Tap: " + target.name + "  (Score: " + score + ")";
+}
+function summary(){
+  target = null; show(null);
+  const box = $("info");
+  box.innerHTML = "<b>Tapos na! Score: " + score + " / " + parts.length + "</b><br>" +
+    (missed.length ? "Balikan ang mga ito (pindutin para makita):" : "Perfect! Walang mali. 🎉");
+  missed.forEach(({answer, tapped}) => {
+    const b = document.createElement("button");
+    b.style.cssText = "display:block; width:100%; text-align:left; margin-top:6px";
+    b.textContent = answer.n + ". " + answer.name + " (ang pinindot mo: " + tapped.name + ")";
+    b.onclick = () => { show(answer); summaryBack(); };
+    box.appendChild(b);
+  });
+}
+// After viewing a missed part, offer a way back to the list
+function summaryBack(){
+  const b = document.createElement("button");
+  b.textContent = "Bumalik sa listahan"; b.style.marginTop = "8px";
+  b.onclick = summary;
+  $("info").appendChild(document.createElement("br"));
+  $("info").appendChild(b);
+}
+function pick(p){
+  if(mode === "study") return show(p);
+  if(done || !target) return;
+  done = true; const ok = p === target; if(ok) score++; else missed.push({answer:target, tapped:p});
+  show(target);
+  $("info").innerHTML = (ok ? "✅ Tama! " : "❌ Ang tamang sagot: ") + "<b>" + target.name + "</b><br><br><button id='next'>Next</button>";
+  $("next").onclick = ask;
+}
+parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => pick(p); $("list").appendChild(li); });
+function setMode(m){
+  mode = m; ["study","quiz"].forEach(id => $(id).setAttribute("aria-pressed", id === m));
+  pins.forEach(s => s.visible = m === "study"); $("list").hidden = m === "quiz";
+  if(m === "quiz"){ score = 0; missed = []; left = parts.slice(); ask(); } else { show(null); front(); }
+}
+$("study").onclick = () => setMode("study"); $("quiz").onclick = () => setMode("quiz");
+$("front").onclick = front;
+$("angle").onclick = () => go(V(frontDistance()*.5, 520, frontDistance()*.85), V(0,270,0));
+$("pins").onclick = () => pins.forEach(s => s.visible = !s.visible);
+
+let down; const ray = new THREE.Raycaster();
+$("view").addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+$("view").addEventListener("pointerup", e => {
+  if(!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 8) return;
+  const r = $("view").getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:1-(e.clientY-r.top)/r.height*2}, camera);
+  const hit = ray.intersectObjects(parts.map(p => p.g).concat(parts.twins), true)[0];
+  if(!hit) return;
+  let o = hit.object; while(!o.userData.n) o = o.parent;
+  pick(parts[o.userData.n-1]);
+});
+function resize(){ const s = $("stage"); renderer.setSize(s.clientWidth, s.clientHeight, false); camera.aspect = s.clientWidth/s.clientHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", () => { resize(); front(); });
+resize(); show(null); front(); camera.position.copy(goal.pos); controls.target.copy(goal.look);
+(function loop(){
+  if(goal){ camera.position.lerp(goal.pos, .07); controls.target.lerp(goal.look, .07); if(camera.position.distanceTo(goal.pos) < 1) goal = null; }
+  lit.forEach(m => m.material.emissiveIntensity = .55 + .35*Math.sin(Date.now()/250)); // gentle blink
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+})();
+controls.addEventListener("start", () => goal = null);
+
+// Light and dark mode (shares the Command Center setting)
+function setTheme(dark){
+  document.body.classList.toggle("dark", dark);
+  scene.background.set(dark ? 0x1b2028 : 0xeceff2);
+  $("theme").textContent = dark ? "Light mode" : "Dark mode";
+}
+let saved = null;
+try { saved = localStorage.getItem("hub_theme"); } catch {}
+setTheme(saved === "dark");
+$("theme").onclick = () => {
+  const dark = !document.body.classList.contains("dark");
+  setTheme(dark);
+  try { localStorage.setItem("hub_theme", dark ? "dark" : "light"); } catch {}
+};
+</script>
+</body>
+</html>
