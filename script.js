@@ -115,7 +115,7 @@ function createCard(tool) {
   find(".desc").textContent = tool.desc;
 
   const status = find(".status-tag");
-  status.textContent = ready ? "Ready" : "Needs link";
+  status.textContent = ready ? "Ready" : "Not Ready";
   status.classList.toggle("needs-link", !ready);
 
   subLinks.forEach((item) => {
@@ -420,7 +420,7 @@ const WEEKLY_REMINDERS = {
 
 const reminder = document.createElement("section");
 reminder.setAttribute("aria-label", "Reminder for today");
-reminder.style.cssText = "margin-bottom:12px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
+reminder.style.cssText = "margin-bottom:48px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
   "background:rgba(245,158,11,0.12); animation:fade-up 0.8s ease-out 0.35s backwards;";
 document.querySelector(".filters").before(reminder); // between statistics and filters
 
