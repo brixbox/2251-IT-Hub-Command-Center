@@ -439,3 +439,22 @@ function showReminder() {
 
 showReminder();
 setInterval(showReminder, 60000); // changes over at midnight
+
+/* ===== 14. Slower animation when pinning or unpinning ===== */
+const PIN_ANIMATION_MS = 1400; // bigger number = slower
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".pin-btn");
+  if (!button) return;
+
+  cards.forEach((card) => (card.style.animation = "none")); // only the tapped card moves
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  button.closest(".card").animate(
+    [
+      { opacity: 0, transform: "translateY(30px)" },
+      { opacity: 1, transform: "translateY(0)" }
+    ],
+    { duration: PIN_ANIMATION_MS, easing: "ease-out" }
+  );
+});
