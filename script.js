@@ -2,7 +2,7 @@
    1. TOOL LIST: edit this part to add or change tools
    section:  "daily" or "weekly"
    category: "cash" or "reports"
-   ========================================================== */
+   ========================================================= */
 const LARK = "https://osgq579jzf49.sg.larksuite.com";
 
 const TOOLS = [
@@ -56,6 +56,9 @@ const ICONS = {
   chart: '<path d="M4 4v16h16 M8 16v-5 M12 16V8 M16 16v-7"/>',
   document: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7"/>',
   wrench: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 2 3-1a4 4 0 0 1-5 5l-8 8-3-3 8-8z"/>',
+  copy: '<path d="M9 9h11v11H9z M5 15H4V4h11v1"/>',
+  pin: '<path d="M9 3h6l-1 6 3 4H7l3-4z M12 13v8"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
   grid: '<path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/>',
   moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/>'
@@ -115,7 +118,7 @@ function createCard(tool) {
   find(".desc").textContent = tool.desc;
 
   const status = find(".status-tag");
-  status.textContent = ready ? "Ready" : "Not Ready";
+  status.textContent = ready ? "Ready" : "Not yet ready";
   status.classList.toggle("needs-link", !ready);
 
   subLinks.forEach((item) => {
@@ -139,16 +142,16 @@ function createCard(tool) {
   const copyButton = find(".copy-btn");
   copyButton.addEventListener("click", async () => {
     if (!ready) {
-      copyButton.textContent = "Add URL first";
+      copyButton.title = "Add a link first";
     } else {
       try {
         await navigator.clipboard.writeText(new URL(tool.url, location.href).href);
-        copyButton.textContent = "Copied!";
+        copyButton.innerHTML = iconSvg("check", 18);
       } catch {
-        copyButton.textContent = "Copy failed";
+        copyButton.title = "Copy failed";
       }
     }
-    setTimeout(() => (copyButton.textContent = "Copy link"), 1400);
+    setTimeout(() => (copyButton.innerHTML = iconSvg("copy", 18)), 1400);
   });
 
   find(".pin-btn").addEventListener("click", () => {
@@ -159,6 +162,16 @@ function createCard(tool) {
     renderPins();
     applyFilters();
   });
+
+  // Compact layout: icon, title, copy and pin share one row
+  const pinButton = find(".pin-btn");
+  copyButton.innerHTML = iconSvg("copy", 18);
+  copyButton.setAttribute("aria-label", "Copy link");
+  copyButton.title = "Copy link";
+  copyButton.disabled = !ready;
+  find(".icon").after(find(".title"));
+  find(".card-top").append(copyButton, pinButton);
+  find(".card-top").after(status);
 
   card.searchText = [
     tool.title, tool.desc, tool.keywords, status.textContent,
@@ -184,7 +197,9 @@ function renderPins() {
     const button = card.querySelector(".pin-btn");
     card.classList.toggle("pinned", isPinned);
     button.classList.toggle("active", isPinned);
-    button.textContent = isPinned ? "Pinned" : "Pin";
+    button.innerHTML = iconSvg("pin", 18);
+    button.setAttribute("aria-label", isPinned ? "Unpin" : "Pin");
+    button.title = isPinned ? "Unpin" : "Pin";
     button.setAttribute("aria-pressed", String(isPinned));
   });
 
@@ -477,11 +492,11 @@ const CUP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke=
 
 // Unique button on the dashboard
 document.querySelector(".filters").before(guideLink("",
-  "display:flex; align-items:center; gap:12px; margin-bottom:48px; padding:14px 18px; border-radius:14px; " +
+  "display:flex; align-items:center; gap:12px; margin-bottom:24px; padding:14px 18px; border-radius:14px; " +
   "text-decoration:none; color:#ffffff; background:linear-gradient(120deg, #273880, #b45309); " +
   "box-shadow:0 6px 16px rgba(39,56,128,0.3); animation:fade-up 0.8s ease-out 0.35s backwards;",
   CUP + '<span style="flex:1"><strong style="display:block">Schaerer Barista 3D Guide</strong>' +
-  '<small>Kilalanin ang machine at mag-quiz</small></span><span aria-hidden="true">›</span>'));
+  '<small>Learn the machine and take the quiz</small></span><span aria-hidden="true">›</span>'));
 
 // Link inside the burger menu
 document.querySelector("#sidebar nav").appendChild(guideLink("nav-link", "text-decoration:none;",
