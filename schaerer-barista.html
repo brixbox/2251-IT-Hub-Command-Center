@@ -37,14 +37,51 @@ body.dark{background:#14181d;color:#e7ebef}
 .quiz #score{display:block}
 #back{font:600 14px system-ui,sans-serif;padding:10px 12px;border-radius:9px;background:#273880;color:#fff;text-decoration:none}
 @media(max-width:860px){#back{font-size:12px;padding:8px 9px}}
+.tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.tools button{font-size:13px;padding:9px 10px}
+#score{bottom:auto;left:auto;top:62px;right:10px}
+.step{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:10px}
+.step progress{width:100%;margin-top:8px;accent-color:#273880}
+#filters input,#filters select{width:100%;font:14px system-ui,sans-serif;padding:10px;margin-bottom:8px;border:1px solid #d5dae0;border-radius:9px;background:#fff;color:#1b2430}
+#learnedCount{font-size:13px;font-weight:600;margin-bottom:6px}
+.dark #filters input,.dark #filters select{background:#222831;color:#e7ebef;border-color:#374151}
+.box small{display:block;color:#8a93a0}
+.quiz #filters{display:none}
+.quiz #pins{display:none}
+.quiz aside{max-height:none}
+/* Phones and small tablets */
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden;max-width:100%}
+button{min-height:44px;touch-action:manipulation}
+@media(max-width:860px){
+  .app,.quiz .app{display:block;height:auto}
+  .stage,.quiz .stage{height:55vh;height:55svh;min-height:300px}
+  .stage{position:sticky;top:0}
+  #back,.bar button,.tools button{min-height:40px;font-size:12px;padding:8px 9px}
+  #back{display:inline-flex;align-items:center}
+  .tools{gap:4px;left:6px;bottom:6px}
+  #theme{right:6px;bottom:6px;width:42px;height:42px;min-height:42px}
+  #score{top:auto;bottom:54px;right:6px;font-size:14px;padding:6px 10px}
+  aside{overflow:visible;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .box,.quiz .box{display:flex;flex-direction:column;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+  .box>*{flex-shrink:0}
+  .box .nav{order:-1;margin:0 0 10px}
+  .step button{flex:0 1 46%}
+  .step.nav button{flex:0 1 38%}
+  #filters input,#filters select{font-size:16px;min-height:44px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><div id="score"></div>
+    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><div id="score"></div>
   </div>
-  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><ul id="list"></ul></aside>
+  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="filters">
+    <input id="search" type="search" placeholder="Search components" aria-label="Search components">
+    <select id="group" aria-label="Category"></select>
+    <div id="learnedCount"></div>
+  </div><ul id="list"></ul></aside>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -96,6 +133,12 @@ function rbox(l,t,r,b,d,z,radius,m){
   return add(geo, m, X((l+r)/2), Y((t+b)/2), z);
 }
 
+// Brushed stainless look
+const brush = document.createElement("canvas"); brush.width = brush.height = 256;
+const bx = brush.getContext("2d"); bx.fillStyle = "#e3e6e9"; bx.fillRect(0,0,256,256);
+for(let i=0; i<900; i++){ bx.fillStyle = Math.random() > .5 ? "rgba(255,255,255,.5)" : "rgba(90,98,108,.18)"; bx.fillRect(Math.random()*256-40, Math.random()*256, 30+Math.random()*90, 1); }
+steel.map = new THREE.CanvasTexture(brush); steel.color.set(0xd5d9de); steel.metalness = .45;
+
 /* ---------- Body ---------- */
 box(20,74,480,300,300,-60,black);                 // rear body
 box(18,70,482,83,450,0,black);                    // top frame
@@ -105,7 +148,9 @@ box(34,186,466,298,10,95,steel);                  // back wall
 [[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,270,85,black));
 box(18,348,482,390,90,200,steel);                 // front steel base
 [62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
-text(68,93,56,14,"schaerer","#1b2430","700 12px sans-serif",221);
+decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
+  [["sch","#1b2430"],["ae","#d01c1c"],["rer","#1b2430"]].forEach(([t,c]) => { g.fillStyle=c; g.fillText(t,x,8); x += g.measureText(t).width; }); }).position.z = 221;
+box(92,109.5,355,111.5,1,221,dark); // horizontal line between the buttons, above the touchscreen
 text(250,167,50,13,"barista","#1b2430","500 11px sans-serif",221);
 box(236,173,264,175,1,221,mat(0xc8321e));
 [[215,362],[285,362]].forEach(([px,py]) => decal(px,py,56,20,g => { g.fillStyle="#fff"; g.fillRect(0,0,56,20); g.fillStyle="#222"; g.fillRect(2,2,52,4); g.fillStyle="#999"; for(let i=9;i<19;i+=3) g.fillRect(3,i,48,1); }).position.z = 246);
@@ -138,18 +183,18 @@ part("External grinder button","Turns off the internal grinder so you can add yo
 part("Ristretto button","Brews a ristretto.",[128,162],key(136,141,.8));
 part("Espresso button","Brews an espresso.",[154,162],key(158,141,1));
 part("Keto button","Brews the Keto drink programmed on the machine.",[180,162],key(180,141,1.2));
-part("Touchscreen panel","Shows machine status, menus and settings.",[250,98],() => {
+part("Touchscreen panel","Shows machine status, menus and settings.",[273,100],() => {
   box(215,112,287,149,6,222,black);
   decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
 part("Powersteam knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
-const wand = (px,dir) => () => { rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); };
+const wand = (px,dir) => () => { rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); rod([px,205,226],[px,210,226],10,chrome); rod([px,312,234],[px,334,235],5,chrome); };
 part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],wand(72,1));
 part("Brewing group with portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
 part("Pressure bar","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
-part("Hot water outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,208,185],6,chrome); });
+part("Hot water outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,186,110],[396,196,185],5,chrome); rod([396,196,185],[396,206,185],8,chrome); rod([396,206,185],[396,211,185],10,steel); rod([396,211,185],[396,213,185],6,black); });
 part("Powersteam outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],wand(424,-1));
 part("SteamJet (cup warmer)","Warms upside-down cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
 part("Drip grids","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
@@ -180,65 +225,136 @@ function paint(p, color, glow){
     lit.push(m);
   }));
 }
+let current = null;
 function show(p){
+  current = p;
   lit.forEach(m => m.material = m.userData.original); lit = [];
   if(p) mode === "quiz" ? paint(p, 0x35c46a, 0x1f9d4f) : paint(p, 0xff7a00, 0xff6a00);
   pins.forEach((pin,i) => pin.visible = p ? p.n === i+1 : mode === "study");
   [...$("list").children].forEach((li,i) => li.className = p && p.n === i+1 ? "on" : "");
   if(!p){ $("info").textContent = "Tap a number on the machine or in the list."; return; }
   const b = new THREE.Box3().setFromObject(p.g).expandByScalar(6), c = b.getCenter(V());
-  $("info").innerHTML = "<b>" + p.n + ". " + p.name + "</b><br>" + p.desc;
+  $("info").innerHTML = "<b>" + p.n + ". " + p.name + "</b><div class='desc'>" + p.desc + "</div>";
+  if(mode === "study"){ studyTools(p); stepper(p); }
   const s = b.getSize(V()); go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
 }
-const showScore = () => $("score").textContent = "Score: " + score + " / " + parts.length;
-function ask(){
-  done = false;
-  if(!left.length) return summary();
-  target = left.splice(Math.random()*left.length|0, 1)[0];
-  show(null); front(); showScore(); $("info").textContent = "Tap: " + target.name;
+const showScore = () => $("score").textContent = "Score: " + score + " / " + parts.length + (type === "timed" ? " · " + seconds + "s" : "");
+function stepper(p){
+  const row = document.createElement("div"); row.className = "step nav";
+  const to = d => show(parts[(p.n - 1 + d + parts.length) % parts.length]);
+  row.innerHTML = "<button>‹ Previous</button><span>" + p.n + " / " + parts.length + "</span><button>Next ›</button><progress max='" + parts.length + "' value='" + p.n + "'></progress>";
+  const [prev, next] = row.querySelectorAll("button");
+  prev.onclick = () => to(-1); next.onclick = () => to(1);
+  $("info").appendChild(row);
 }
-function summary(){
-  target = null; show(null);
-  const box = $("info");
-  box.innerHTML = "<b>Finished! Score: " + score + " / " + parts.length + "</b><br>" +
-    (missed.length ? "Review these (tap to see):" : "Perfect! No mistakes. 🎉");
-  missed.forEach(({answer, tapped}) => {
-    const b = document.createElement("button");
-    b.style.cssText = "display:block; width:100%; text-align:left; margin-top:6px";
-    b.textContent = answer.n + ". " + answer.name + " (you tapped: " + tapped.name + ")";
-    b.onclick = () => { show(answer); summaryBack(); };
-    box.appendChild(b);
+/* ---------- Groups, search, learned, expand/collapse ---------- */
+const GROUPS = {
+  "Bean System": ["Bean hoppers","External grinder button"],
+  "Control Panel": ["Milk button","Milk foam button","Hot water button","Ristretto button","Espresso button","Keto button","Touchscreen panel"],
+  "Brewing System": ["Brewing group with portafilter","Pressure bar"],
+  "Milk System": ["Powersteam knob","Autosteam outlet","Powersteam outlet"],
+  "Water & Cup Area": ["Hot water outlet","SteamJet (cup warmer)","Drip grids"]
+};
+const groupOf = p => Object.keys(GROUPS).find(g => GROUPS[g].includes(p.name));
+let learned = [], collapsed = false;
+try { learned = JSON.parse(localStorage.getItem("schaerer_learned")) || []; } catch {}
+function renderList(){
+  const term = $("search").value.trim().toLowerCase(), group = $("group").value;
+  [...$("list").children].forEach((li,i) => {
+    const p = parts[i], done = learned.includes(p.name);
+    li.textContent = (done ? "✓ " : "") + p.n + ". " + p.name;
+    li.hidden = (group && groupOf(p) !== group) || !(p.name + " " + p.desc).toLowerCase().includes(term);
   });
+  $("learnedCount").textContent = "Learned: " + parts.filter(p => learned.includes(p.name)).length + " / " + parts.length;
 }
-// After viewing a missed part, offer a way back to the list
-function summaryBack(){
-  const b = document.createElement("button");
-  b.textContent = "Back to the list"; b.style.marginTop = "8px";
-  b.onclick = summary;
-  $("info").appendChild(document.createElement("br"));
-  $("info").appendChild(b);
+function studyTools(p){
+  const box = $("info"), desc = box.querySelector(".desc");
+  const tag = document.createElement("small"); tag.textContent = groupOf(p); box.prepend(tag);
+  const toggle = document.createElement("button"), mark = document.createElement("button");
+  const label = () => { desc.hidden = collapsed; toggle.textContent = collapsed ? "Show description" : "Hide description";
+    mark.textContent = learned.includes(p.name) ? "✓ Learned" : "Mark as Learned"; };
+  toggle.onclick = () => { collapsed = !collapsed; label(); };
+  mark.onclick = () => {
+    learned = learned.includes(p.name) ? learned.filter(n => n !== p.name) : learned.concat(p.name);
+    try { localStorage.setItem("schaerer_learned", JSON.stringify(learned)); } catch {}
+    label(); renderList();
+  };
+  const row = document.createElement("div"); row.className = "step"; row.append(toggle, mark);
+  label(); box.appendChild(row);
+}
+/* ---------- Quiz types ---------- */
+const TYPES = { identify:"Identify the Component", choice:"Multiple Choice", hotspot:"Hotspot Challenge", timed:"Timed Challenge (60s)" };
+let type = "identify", results = [], timer = null, seconds = 0, round = 0;
+const mix = list => list.map(v => [Math.random(), v]).sort((x,y) => x[0]-y[0]).map(x => x[1]);
+const best = t => { try { return +localStorage.getItem("schaerer_best_" + t) || 0; } catch { return 0; } };
+function stopTimer(){ clearInterval(timer); timer = null; round++; }
+function button(label, action){
+  const b = document.createElement("button"); b.textContent = label; b.onclick = action;
+  b.style.cssText = "display:block; width:100%; margin-top:6px"; $("info").appendChild(b); return b;
 }
 function intro(){
-  target = null; show(null); showScore();
-  $("info").innerHTML = "<b>How to play</b>" +
-    "<p style='text-align:left; font-size:14px'>1. Read the part name.<br>2. Tap that part on the machine.<br>" +
-    "3. <span style='color:#1f9d4f'>Green</span> is the correct part; blinking <span style='color:#d10000'>red</span> is your wrong tap.<br>" +
-    "4. Press Next to continue.</p><button id='start'>Start quiz</button>";
-  $("start").onclick = ask;
+  stopTimer(); target = null; show(null); front(); $("score").textContent = "Score: 0";
+  $("info").innerHTML = "<b>Choose your quiz</b><p style='font-size:13px'>Green is correct; blinking red is a wrong answer.</p>";
+  Object.keys(TYPES).forEach(t => button(TYPES[t] + " · Best: " + best(t), () => start(t)));
+}
+function start(t){
+  stopTimer(); type = t; score = 0; results = []; left = mix(parts);
+  if(t === "timed"){
+    seconds = 60;
+    timer = setInterval(() => { seconds--; showScore(); if(seconds <= 0) summary(); }, 1000);
+  }
+  ask();
+}
+function ask(){
+  if(!left.length) return summary();
+  done = false; target = left.pop(); show(null); front(); showScore();
+  const box = $("info");
+  if(type === "choice"){
+    show(target); lit.forEach(m => m.material = m.userData.original); lit = [];
+    paint(target, 0xff7a00, 0xff6a00); pins.forEach(s => s.visible = false);
+    box.innerHTML = "<b>What does the " + target.name + " do?</b>";
+    const others = mix(parts.filter(q => q !== target)).slice(0,3);
+    mix([target, ...others]).forEach(q => button(q.desc, () => answer(q)));
+  } else box.innerHTML = type === "hotspot" ? "Find the part:<br><b>" + target.desc + "</b>" : "Tap: <b>" + target.name + "</b>";
+}
+function answer(p){
+  if(done || !target) return;
+  done = true; const ok = p === target; if(ok) score++;
+  results.push({p:target, chosen:p, ok}); showScore();
+  show(target);
+  if(!ok){ paint(p, 0xff2b2b, 0xd10000); lit.forEach(m => { if(m.material.color.getHex() === 0xff2b2b) m.material.userData.wrong = true; }); }
+  $("info").innerHTML = (ok ? "✅ Correct! " : "❌ Correct answer: ") + "<b>" + target.name + "</b>";
+  if(type === "timed"){ const r = round; setTimeout(() => { if(r === round) ask(); }, 900); return; }
+  $("info").innerHTML += "<p style='font-size:14px'>" + target.desc + "</p>";
+  button("Next", ask);
+}
+function summary(){
+  stopTimer(); target = null; show(null); front();
+  const t = type, record = Math.max(best(t), score);
+  try { localStorage.setItem("schaerer_best_" + t, record); } catch {}
+  const box = $("info");
+  box.innerHTML = "<b>" + TYPES[t] + "</b><br>Score: " + score + " / " + results.length + " answered<br>Best score: " + record;
+  [false, true].forEach(ok => {
+    const list = results.filter(r => r.ok === ok);
+    if(!list.length) return;
+    box.insertAdjacentHTML("beforeend", "<p><b>" + (ok ? "✅ Correct" : "❌ Incorrect") + " (" + list.length + ")</b></p>");
+    list.forEach(r => box.insertAdjacentHTML("beforeend", "<p style='font-size:13px; text-align:left'><b>" + r.p.name + "</b>: " + r.p.desc +
+      (ok ? "" : "<br><i>Your answer: " + r.chosen.name + "</i>") + "</p>"));
+  });
+  button("Retry", () => start(t)); button("Choose another quiz", intro);
 }
 function pick(p){
-  if(mode === "study") return show(p);
-  if(done || !target) return;
-  done = true; const ok = p === target; if(ok) score++; else missed.push({answer:target, tapped:p});
-  showScore();
-  show(target);
-  if(!ok){ paint(p, 0xff2b2b, 0xd10000);
-    lit.forEach(m => { if(m.material.color.getHex() === 0xff2b2b) m.material.userData.wrong = true; }); pins[p.n-1].visible = true; }
-  $("info").innerHTML = (ok ? "✅ Correct! " : "❌ Correct answer: ") + "<b>" + target.name + "</b><p style='font-size:14px; text-align:left'>" + target.desc + "</p><button id='next'>Next</button>";
-  $("next").onclick = ask;
+  if(mode === "study"){
+    if(p === current){ show(null); front(); } else show(p);
+    return;
+  }
+  if(type !== "choice") answer(p);
 }
-parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => pick(p); $("list").appendChild(li); });
+parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => { pick(p); if(innerWidth <= 860) scrollTo({top:0, behavior:"smooth"}); }; $("list").appendChild(li); });
+$("group").innerHTML = "<option value=''>All categories</option>" + Object.keys(GROUPS).map(g => "<option>" + g + "</option>").join("");
+$("search").oninput = renderList; $("group").onchange = renderList; renderList();
 function setMode(m){
+  stopTimer();
   mode = m; document.body.classList.toggle("quiz", m === "quiz"); resize(); ["study","quiz"].forEach(id => $(id).setAttribute("aria-pressed", id === m));
   pins.forEach(s => s.visible = m === "study"); $("list").hidden = m === "quiz";
   if(m === "quiz"){ score = 0; missed = []; left = parts.slice(); intro(); } else { show(null); front(); }
@@ -260,7 +376,14 @@ $("view").addEventListener("pointerup", e => {
   pick(parts[o.userData.n-1]);
 });
 function resize(){ const s = $("stage"); renderer.setSize(s.clientWidth, s.clientHeight, false); camera.aspect = s.clientWidth/s.clientHeight; camera.updateProjectionMatrix(); }
-addEventListener("resize", () => { resize(); front(); });
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  resize();
+  if(innerWidth === lastWidth) return; // ignore the phone's address bar showing and hiding
+  lastWidth = innerWidth;
+  pins.forEach(s => s.scale.setScalar(innerWidth < 600 ? 29 : 21));
+  front();
+});
 resize(); show(null); front(); camera.position.copy(goal.pos); controls.target.copy(goal.look);
 (function loop(){
   if(goal){ camera.position.lerp(goal.pos, .07); controls.target.lerp(goal.look, .07); if(camera.position.distanceTo(goal.pos) < 1) goal = null; }
