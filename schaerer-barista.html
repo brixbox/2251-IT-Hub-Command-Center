@@ -77,6 +77,12 @@ body.full .bar,body.full .tools,body.full #theme{display:none}
 body.full aside{background:transparent;border-color:transparent}
 body.full aside>*{visibility:hidden}
 body.full.picked aside .box{visibility:visible}
+/* Hidden display: the 3D view fills the whole screen so zooming is not cut off */
+body.full{overflow:hidden}
+body.full .stage{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:5}
+body.full aside{position:fixed;z-index:6;left:0;right:0;bottom:0;min-height:0;max-height:40vh;overflow:auto;border:0;pointer-events:none}
+body.full.picked aside .box{pointer-events:auto}
+body.full aside h1,body.full #filters,body.full #list{display:none}
 </style>
 </head>
 <body>
@@ -152,7 +158,7 @@ box(18,70,482,83,450,0,black);                    // top frame
 box(24,82,476,178,40,200,white);                  // white front panel
 box(24,178,476,186,60,195,black);
 box(34,186,466,298,10,95,steel);                  // back wall
-[[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,270,85,black));
+[[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,264,82,black));
 box(18,348,482,390,90,200,steel);                 // front steel base
 [62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
 decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
@@ -363,14 +369,18 @@ $("group").innerHTML = "<option value=''>All categories</option>" + Object.keys(
 $("search").oninput = renderList; $("group").onchange = renderList; renderList();
 let fullAt = 0;
 function setFull(on){
-  document.body.classList.toggle("full", on);
-  $("full").innerHTML = on ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M6 6l12 12 M18 6L6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    $("full").innerHTML = on ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M6 6l12 12 M18 6L6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   $("full").setAttribute("aria-label", on ? "Show display" : "Hide display");
 // Only hide or show the display: keep the same camera view and selected part
   fullAt = Date.now();
+  const oldHeight = $("stage").clientHeight;
+  document.body.classList.toggle("full", on);
   document.body.classList.toggle("picked", !!current);
   pins.forEach((pin,i) => pin.visible = current ? current.n === i+1 : !on);
-  resize();
+  scrollTo(0,0); resize();
+  // Keep the machine the same size; only the visible area gets bigger
+  camera.zoom = on ? oldHeight / $("stage").clientHeight : 1;
+  camera.updateProjectionMatrix();
 }
 $("full").onclick = () => setFull(!document.body.classList.contains("full"));
 new ResizeObserver(resize).observe($("stage"));
