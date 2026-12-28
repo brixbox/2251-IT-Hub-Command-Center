@@ -1,291 +1,504 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
-/* ===== Colors ===== */
-:root {
-  --navy: #1f2937;
-  --bg: #f4f6f9;
-  --white: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --blue: #1d4ed8;
-  --green: #047857;
-  --amber: #b45309;
-  --sidebar-width: 240px;
+/* =========================================================
+   1. TOOL LIST: edit this part to add or change tools
+   section:  "daily" or "weekly"
+   category: "cash" or "reports"
+   ========================================================= */
+const LARK = "https://osgq579jzf49.sg.larksuite.com";
+
+const TOOLS = [
+  { id: "daily-stock-count", section: "daily", category: "cash", icon: "box",
+    title: "2251 Daily Stock Count", desc: "Daily inventory count",
+    keywords: "2251 daily stock count inventory",
+    url: LARK + "/wiki/OJzHw5SjliZCc7kYLh8lr5jHgKh?from=from_copylink",
+    subLinks: [
+      { label: "Stock Count Form", url: "https://zuscoffee.sg.larksuite.com/share/base/form/shrlggn2fGdTPHfoVUGPBp5L9Qf" }
+    ] },
+
+  { id: "cash-management", section: "daily", category: "cash", icon: "wallet",
+    title: "Cash Management Tracker", desc: "Cash overview & petty cash log",
+    keywords: "cash management overview petty cash reconciliation",
+    url: LARK + "/wiki/DHLowDPe4iSAYek62mllYzJ8gPg?sheet=BW70Zd",
+    subLinks: [
+      { label: "Cash Overview", url: LARK + "/wiki/DHLowDPe4iSAYek62mllYzJ8gPg?from=from_copylink&sheet=BW70Zd" },
+      { label: "Petty Cash", url: LARK + "/wiki/DHLowDPe4iSAYek62mllYzJ8gPg?sheet=508596" }
+    ] },
+
+  { id: "cleaning-monitoring", section: "daily", category: "reports", icon: "checklist",
+    title: "General Cleaning Monitoring", desc: "Cleaning checklist & log",
+    keywords: "general cleaning monitoring checklist",
+    url: LARK + "/share/base/form/shrlgpFqRJRapVRNzKkj2pJfllb",
+    openLabel: "Open Form" },
+
+  { id: "weekly-stocktake", section: "weekly", category: "cash", icon: "chart",
+    title: "STOCKTAKE SHEET: Weekly", desc: "Weekly stocktake log",
+    keywords: "stocktake sheet weekly inventory",
+    url: LARK + "/wiki/WlHfwrOJyiGpXfklqx6l3sqmgJh?from=from_copylink&sheet=xURcxq" },
+
+  { id: "weekly-status-report", section: "weekly", category: "reports", icon: "document",
+    title: "Weekly Status Report", desc: "Weekly store summary",
+    keywords: "weekly status report summary",
+    url: "PASTE_LINK_HERE" },
+
+  { id: "outlet-maintenance", section: "weekly", category: "reports", icon: "wrench",
+    title: "Outlet Maintenance Tracker", desc: "Repairs & maintenance requests",
+    keywords: "outlet maintenance tracker repairs",
+    url: LARK + "/wiki/ArvGwkn0piNBdvkpeqBlWRRSgHd?from=from_copylink",
+    subLinks: [
+      { label: "Fit-out Form", url: "https://zuscoffee.sg.larksuite.com/share/base/form/shrlghQiLjEgTPWqEqpGrqs3Brh?chunked=false" }
+    ] }
+];
+
+/* ===== Icons: simple line drawings, no downloads needed ===== */
+const ICONS = {
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  wallet: '<path d="M3 6h15v3 M3 6v13h18V9H3 M16 14h2"/>',
+  checklist: '<path d="M4 6l2 2 3-4 M12 6h8 M4 13l2 2 3-4 M12 13h8 M12 20h8"/>',
+  chart: '<path d="M4 4v16h16 M8 16v-5 M12 16V8 M16 16v-7"/>',
+  document: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7"/>',
+  wrench: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 2 3-1a4 4 0 0 1-5 5l-8 8-3-3 8-8z"/>',
+  copy: '<path d="M9 9h11v11H9z M5 15H4V4h11v1"/>',
+  pin: '<path d="M9 3h6l-1 6 3 4H7l3-4z M12 13v8"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  grid: '<path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/>',
+  moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/>'
+};
+
+function iconSvg(name, size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
+    'style="vertical-align:middle">' + (ICONS[name] || ICONS.document) + '</svg>';
 }
 
-/* ===== Base ===== */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden], .hidden { display: none !important; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
-}
-button, input { font: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+/* ===== 2. Storage (swap for a cloud database later) ===== */
+const PIN_STORAGE_KEY = "brix_hub_pinned_cards_v1"; // unchanged, so saved pins still work
 
-/* ===== Sidebar ===== */
-.sidebar {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--sidebar-width);
-  background: var(--navy);
-  color: var(--white);
-  padding: 20px 12px;
-  overflow-y: auto;
-  z-index: 30;
-  transition: transform 0.2s ease;
-}
-.brand { display: flex; flex-direction: column; padding: 0 10px 20px; }
-.brand strong { font-size: 1.15rem; }
-.brand span { font-size: 0.8rem; color: #9ca3af; }
-.nav-link {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  margin-bottom: 4px;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  color: #d1d5db;
-}
-.nav-link:hover { background: #374151; }
-.nav-link.active { background: var(--blue); color: var(--white); font-weight: 600; }
-
-/* ===== Page layout ===== */
-.main { margin-left: var(--sidebar-width); transition: margin 0.2s ease; }
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  gap: 10px;
-  padding: 12px 20px;
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
-}
-.menu-btn {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--text);
-}
-.search-input {
-  flex: 1;
-  max-width: 480px;
-  min-width: 0;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-}
-main { padding: 24px 20px; max-width: 1200px; margin: 0 auto; }
-.page-heading h1 { font-size: 1.6rem; }
-.page-heading p, .empty, footer { color: var(--muted); }
-footer { text-align: center; font-size: 0.8rem; padding: 20px; }
-
-/* Desktop: sidebar can be collapsed */
-body.sidebar-collapsed .sidebar { transform: translateX(-100%); visibility: hidden; }
-body.sidebar-collapsed .main { margin-left: 0; }
-
-/* ===== Statistics ===== */
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
-.stat {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--navy);
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-.stat strong { display: block; font-size: 1.8rem; line-height: 1.2; }
-.stat span { font-size: 0.85rem; color: var(--muted); }
-.stat-ready { border-top-color: var(--green); }
-.stat-needs { border-top-color: var(--amber); }
-.stat-pinned { border-top-color: var(--blue); }
-
-/* ===== Filters ===== */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #d1d5db;
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--text);
-  font-weight: 600;
-}
-.chip.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
-
-/* ===== Tool cards ===== */
-.section-title {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #4b5563;
-  margin: 26px 0 12px;
-}
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
-}
-.card.pinned { border-color: #f59e0b; background: #fffdf7; }
-.card-top { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.icon { font-size: 1.7rem; }
-.pin-btn, .copy-btn, .open-btn, .pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.pin-btn, .copy-btn { background: var(--white); border: 1px solid #d1d5db; color: #374151; }
-.pin-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-.title { font-size: 1.05rem; margin-top: 10px; }
-.desc { font-size: 0.85rem; color: var(--muted); }
-.status-tag { font-size: 0.8rem; font-weight: 600; color: var(--green); margin-top: 8px; }
-.status-tag::before { content: "● "; }
-.status-tag.needs-link { color: var(--amber); }
-.sub-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.sub-links:empty { display: none; }
-.pill { background: #eff6ff; border: 1px solid #bfdbfe; color: var(--blue); }
-.card-actions { display: flex; gap: 8px; width: 100%; margin-top: auto; padding-top: 14px; }
-.card-actions > * { flex: 1; }
-.open-btn { background: var(--blue); color: var(--white); }
-.open-btn[aria-disabled="true"] { background: #e5e7eb; color: var(--muted); cursor: not-allowed; }
-.empty { margin-top: 24px; text-align: center; }
-
-/* ===== Tablets (portrait) and phones ===== */
-.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 20; }
-
-@media (max-width: 900px) {
-  .sidebar { transform: translateX(-100%); visibility: hidden; }
-  body.sidebar-open .sidebar { transform: none; visibility: visible; }
-  .main, body.sidebar-collapsed .main { margin-left: 0; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 480px) {
-  main { padding: 16px 12px; }
-  .grid { grid-template-columns: 1fr; }
-}
-
-/* ===== Dark mode ===== */
-.theme-btn {
-  margin-left: auto;
-  flex-shrink: 0;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--text);
-  font-weight: 600;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --border: #374151;
-  --green: #34d399;
-  --amber: #fbbf24;
-}
-[data-theme="dark"] :is(.topbar, .menu-btn, .theme-btn, .search-input, .stat, .chip, .card, .pin-btn, .copy-btn) {
-  background-color: #1e293b;
-  border-color: #374151;
-  color: var(--text);
-}
-[data-theme="dark"] .sidebar { background: #111827; }
-[data-theme="dark"] .stat { border-top-color: #64748b; }
-[data-theme="dark"] .stat-ready { border-top-color: var(--green); }
-[data-theme="dark"] .stat-needs { border-top-color: var(--amber); }
-[data-theme="dark"] .stat-pinned { border-top-color: #60a5fa; }
-[data-theme="dark"] .chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-[data-theme="dark"] .section-title { color: #cbd5e1; }
-[data-theme="dark"] .card.pinned { border-color: #f59e0b; }
-[data-theme="dark"] .pin-btn.active { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
-[data-theme="dark"] .pill { background: #172554; border-color: #1e40af; color: #bfdbfe; }
-[data-theme="dark"] .open-btn[aria-disabled="true"] { background: #374151; }
-
-/* ===== Animations and transitions ===== */
-@media (prefers-reduced-motion: no-preference) {
-  body, .topbar, .stat, .card, .chip, .search-input, .menu-btn, .theme-btn, .pin-btn, .copy-btn {
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
-      box-shadow 0.2s ease, transform 0.2s ease;
-  }
-  .nav-link, .open-btn, .pill { transition: background-color 0.2s ease, filter 0.2s ease, transform 0.15s ease; }
-
-  /* Gentle entrance */
-  .page-heading, .stat, .filters, .section-title, .card { animation: fade-up 0.8s ease-out backwards; }
-  .stat:nth-child(2) { animation-delay: 0.1s; }
-  .stat:nth-child(3) { animation-delay: 0.2s; }
-  .stat:nth-child(4) { animation-delay: 0.3s; }
-  .filters { animation-delay: 0.35s; }
-  .section-title { animation-delay: 0.4s; }
-  .card { animation-delay: 0.45s; }
-  .card:nth-child(2) { animation-delay: 0.6s; }
-  .card:nth-child(3) { animation-delay: 0.75s; }
-
-  /* Press feedback for touch screens and mouse */
-  :is(.chip, .pin-btn, .copy-btn, .theme-btn, .menu-btn, .pill, .open-btn[href]):active {
-    transform: scale(0.96);
-  }
-
-  @keyframes fade-up {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: none; }
+function loadPinnedIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PIN_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
 }
 
-/* Hover effects only for devices with a mouse */
-@media (hover: hover) {
-  .card:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
-  .open-btn[href]:hover, .pill:hover { filter: brightness(1.1); }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover { transform: translateY(-3px); }
-}
-
-/* Recently opened buttons rise in too */
-@media (prefers-reduced-motion: no-preference) {
-  main > .sub-links { animation: fade-up 0.8s ease-out 0.45s backwards; }
+function savePinnedIds(ids) {
+  try {
+    localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage is unavailable (for example, private mode).
+  }
 }
 
-/* ===== Poppins font ===== */
-body { font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+/* ===== 3. Build the cards ===== */
+const $ = (id) => document.getElementById(id);
+const searchInput = $("searchInput");
+const pinnedGrid = $("pinnedGrid");
+const sectionGrids = { daily: $("dailyGrid"), weekly: $("weeklyGrid") };
+let activeCategory = "all";
+let cards = [];
 
-/* ===== ZUS-inspired deep blue ===== */
-:root { --navy: #273880; --blue: #273880; }
-.brand span { color: #c7d2fe; }
-.nav-link { color: #e0e7ff; }
-.nav-link:hover { background: rgba(255, 255, 255, 0.1); }
-.nav-link.active { background: #ffffff; color: #273880; }
-[data-theme="dark"] .sidebar { background: #141d45; }
-[data-theme="dark"] :is(.chip.active, .open-btn[href]) { background: #3b52b4; border-color: #3b52b4; color: #ffffff; }
-
-/* ===== Compact statistics on phones ===== */
-@media (max-width: 480px) {
-  .stats { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0; }
-  .stat { padding: 8px 4px; text-align: center; border-top-width: 3px; }
-  .stat strong { font-size: 1.15rem; }
-  .stat span { display: block; font-size: 0.62rem; line-height: 1.25; }
+function isPlaceholderUrl(url) {
+  const trimmed = (url || "").trim();
+  return !trimmed || trimmed === "#" || trimmed === "None" || trimmed.includes("PASTE_");
 }
+
+function createCard(tool) {
+  const card = $("cardTemplate").content.firstElementChild.cloneNode(true);
+  const find = (selector) => card.querySelector(selector);
+  const ready = !isPlaceholderUrl(tool.url);
+  const subLinks = tool.subLinks || [];
+
+  card.dataset.id = tool.id;
+  card.dataset.section = tool.section;
+  card.dataset.category = tool.category;
+
+  find(".icon").innerHTML = iconSvg(tool.icon, 28);
+  find(".title").textContent = tool.title;
+  find(".desc").textContent = tool.desc;
+
+  const status = find(".status-tag");
+  status.textContent = ready ? "Ready" : "Not yet ready";
+  status.classList.toggle("needs-link", !ready);
+
+  subLinks.forEach((item) => {
+    const link = document.createElement("a");
+    link.className = "pill";
+    link.textContent = item.label;
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    find(".sub-links").appendChild(link);
+  });
+
+  const openButton = find(".open-btn");
+  openButton.textContent = tool.openLabel || "Open Tool";
+  if (ready) {
+    openButton.href = tool.url;
+  } else {
+    openButton.setAttribute("aria-disabled", "true");
+  }
+
+  const copyButton = find(".copy-btn");
+  copyButton.addEventListener("click", async () => {
+    if (!ready) {
+      copyButton.title = "Add a link first";
+    } else {
+      try {
+        await navigator.clipboard.writeText(new URL(tool.url, location.href).href);
+        copyButton.innerHTML = iconSvg("check", 18);
+      } catch {
+        copyButton.title = "Copy failed";
+      }
+    }
+    setTimeout(() => (copyButton.innerHTML = iconSvg("copy", 18)), 1400);
+  });
+
+  find(".pin-btn").addEventListener("click", () => {
+    const current = loadPinnedIds();
+    savePinnedIds(current.includes(tool.id)
+      ? current.filter((id) => id !== tool.id)
+      : [...current, tool.id]);
+    renderPins();
+    applyFilters();
+  });
+
+  // Compact layout: icon, title, copy and pin share one row
+  const pinButton = find(".pin-btn");
+  copyButton.innerHTML = iconSvg("copy", 18);
+  copyButton.setAttribute("aria-label", "Copy link");
+  copyButton.title = "Copy link";
+  copyButton.disabled = !ready;
+  find(".icon").after(find(".title"));
+  find(".card-top").append(copyButton, pinButton);
+  find(".card-top").after(status);
+
+  card.searchText = [
+    tool.title, tool.desc, tool.keywords, status.textContent,
+    ...subLinks.map((item) => item.label)
+  ].join(" ").toLowerCase();
+
+  return card;
+}
+
+/* ===== 4. Pins, filters, search and statistics ===== */
+function renderPins() {
+  const pinnedIds = loadPinnedIds();
+
+  // Put every card back in its own section, then move pinned ones up.
+  cards.forEach((card) => sectionGrids[card.dataset.section].appendChild(card));
+  pinnedIds.forEach((id) => {
+    const card = cards.find((c) => c.dataset.id === id);
+    if (card) pinnedGrid.appendChild(card);
+  });
+
+  cards.forEach((card) => {
+    const isPinned = pinnedIds.includes(card.dataset.id);
+    const button = card.querySelector(".pin-btn");
+    card.classList.toggle("pinned", isPinned);
+    button.classList.toggle("active", isPinned);
+    button.innerHTML = iconSvg("pin", 18);
+    button.setAttribute("aria-label", isPinned ? "Unpin" : "Pin");
+    button.title = isPinned ? "Unpin" : "Pin";
+    button.setAttribute("aria-pressed", String(isPinned));
+  });
+
+  $("statPinned").textContent = pinnedGrid.children.length;
+}
+
+function applyFilters() {
+  const term = searchInput.value.trim().toLowerCase();
+
+  cards.forEach((card) => {
+    const inCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+    card.classList.toggle("hidden", !(inCategory && card.searchText.includes(term)));
+  });
+
+  // Hide headings that have nothing under them.
+  [pinnedGrid, ...Object.values(sectionGrids)].forEach((grid) => {
+    const empty = !grid.querySelector(".card:not(.hidden)");
+    grid.classList.toggle("hidden", empty);
+    grid.previousElementSibling.classList.toggle("hidden", empty);
+  });
+
+  $("emptyMessage").hidden = cards.some((card) => !card.classList.contains("hidden"));
+}
+
+/* ===== 5. Sidebar ===== */
+const smallScreen = window.matchMedia("(max-width: 900px)");
+
+function closeMobileMenu() {
+  document.body.classList.remove("sidebar-open");
+  $("overlay").hidden = true;
+}
+
+$("menuToggle").addEventListener("click", () => {
+  if (smallScreen.matches) {
+    const open = document.body.classList.toggle("sidebar-open");
+    $("overlay").hidden = !open;
+  } else {
+    document.body.classList.toggle("sidebar-collapsed");
+  }
+});
+$("overlay").addEventListener("click", closeMobileMenu);
+smallScreen.addEventListener("change", closeMobileMenu);
+
+/* ===== 6. Start ===== */
+document.querySelectorAll(".filter-btn").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeCategory = button.dataset.category;
+    document.querySelectorAll(".filter-btn").forEach((other) =>
+      other.classList.toggle("active", other.dataset.category === activeCategory));
+    applyFilters();
+    closeMobileMenu();
+  });
+});
+searchInput.addEventListener("input", applyFilters);
+
+cards = TOOLS.map(createCard);
+$("statTotal").textContent = TOOLS.length;
+$("statReady").textContent = TOOLS.filter((tool) => !isPlaceholderUrl(tool.url)).length;
+$("statNeeds").textContent = TOOLS.filter((tool) => isPlaceholderUrl(tool.url)).length;
+renderPins();
+applyFilters();
+
+/* ===== 7. Light and dark mode ===== */
+const THEME_KEY = "hub_theme";
+const themeButton = $("themeToggle");
+
+function showThemeLabel() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeButton.innerHTML = iconSvg(dark ? "sun" : "moon", 18) + (dark ? " Light" : " Dark");
+}
+
+themeButton.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // The theme still changes, but will not be remembered.
+  }
+  showThemeLabel();
+});
+
+showThemeLabel();
+
+/* ===== 8. Greeting and live clock (Philippine time) ===== */
+const heading = document.querySelector(".page-heading");
+const headingText = document.createElement("div");
+const greeting = document.createElement("p");
+headingText.append(greeting, ...heading.children);
+
+const clockBox = document.createElement("div");
+const clockTime = document.createElement("strong");
+const clockDate = document.createElement("span");
+clockBox.append(clockTime, clockDate);
+heading.append(headingText, clockBox);
+
+// Greeting and clock share the first row; title and subtitle go below.
+heading.style.cssText = "display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:12px;";
+headingText.style.display = "contents";
+[...headingText.children].forEach((item) => (item.style.gridColumn = "1 / -1"));
+greeting.style.cssText = "grid-column:1; grid-row:1; font-weight:600;";
+clockBox.style.cssText = "grid-column:2; grid-row:1; text-align:right; line-height:1.3;";
+clockTime.style.cssText = "display:block; font-size:0.9rem; font-weight:600; font-variant-numeric:tabular-nums;";
+clockDate.style.cssText = "display:block; font-size:0.7rem; color:var(--muted);";
+
+function updateClock() {
+  const now = new Date();
+  const zone = { timeZone: "Asia/Manila" };
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { ...zone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+
+  greeting.textContent = "Good " + part + ", team!";
+  clockTime.textContent = now.toLocaleTimeString("en-PH", { ...zone, hour: "numeric", minute: "2-digit" });
+  clockDate.textContent = now.toLocaleDateString("en-PH", { ...zone, weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ===== 9. Sidebar icons ===== */
+const NAV_ITEMS = { all: ["grid", "All Tools"], cash: ["wallet", "Cash & Stock"], reports: ["document", "Reports & Ops"] };
+
+document.querySelectorAll(".nav-link").forEach((button) => {
+  const [icon, label] = NAV_ITEMS[button.dataset.category];
+  button.innerHTML = iconSvg(icon, 20) + '<span style="margin-left:10px; vertical-align:middle">' + label + "</span>";
+});
+
+/* ===== 10. Recently opened (saved on this device) ===== */
+const RECENT_KEY = "hub_recent_links";
+const RECENT_LIMIT = 4;
+
+// Every openable link, so saved entries always use the latest address.
+const ALL_LINKS = TOOLS.flatMap((tool) => [
+  ...(isPlaceholderUrl(tool.url) ? [] : [{ label: tool.title, url: tool.url, icon: tool.icon }]),
+  ...(tool.subLinks || []).map((item) => ({ label: item.label, url: item.url, icon: tool.icon }))
+]);
+
+const recentTitle = document.createElement("h2");
+recentTitle.className = "section-title";
+recentTitle.textContent = "Recently opened";
+const recentList = document.createElement("div");
+recentList.className = "sub-links";
+$("pinnedSectionTitle").before(recentTitle, recentList);
+
+function loadRecent() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderRecent() {
+  const items = loadRecent()
+    .map((label) => ALL_LINKS.find((link) => link.label === label))
+    .filter(Boolean);
+
+  recentList.textContent = "";
+  items.forEach((item) => {
+    const link = document.createElement("a");
+    link.className = "pill";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.innerHTML = iconSvg(item.icon, 18);
+    link.append("\u00a0 " + item.label);
+    recentList.appendChild(link);
+  });
+  recentTitle.hidden = items.length === 0;
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a.open-btn[href], a.pill");
+  if (!link) return;
+  const href = link.getAttribute("href");
+  const card = link.closest(".card");
+  let label;
+  if (!card) {
+    label = link.textContent.trim();
+  } else if (link.classList.contains("open-btn")) {
+    label = TOOLS.find((tool) => tool.id === card.dataset.id).title;
+  } else {
+    label = link.textContent.trim();
+  }
+  if (!ALL_LINKS.some((item) => item.label === label && item.url === href)) return;
+
+  const next = [label, ...loadRecent().filter((saved) => saved !== label)].slice(0, RECENT_LIMIT);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // Storage unavailable: the link still opens.
+  }
+  setTimeout(renderRecent, 0);
+});
+
+renderRecent();
+
+/* ===== 11. Cleaner heading spacing ===== */
+const pageTitle = heading.querySelector("h1");
+const subtitle = pageTitle.nextElementSibling;
+const phoneScreen = window.matchMedia("(max-width: 480px)");
+
+greeting.style.alignSelf = "start";  // line up with the top of the clock
+clockBox.style.alignSelf = "start";
+pageTitle.style.marginTop = "14px";  // more space above the title
+
+function fitHeading() {
+  subtitle.hidden = phoneScreen.matches; // fewer words on phones
+}
+phoneScreen.addEventListener("change", fitHeading);
+fitHeading();
+
+/* ===== 12. Site icon (browser tab and home screen) ===== */
+["icon", "apple-touch-icon"].forEach((type) => {
+  const link = document.createElement("link");
+  link.rel = type;
+  link.href = "icon.png";
+  document.head.appendChild(link);
+});
+
+/* ===== 13. Today's reminder: edit the text inside the quotes ===== */
+const DAILY_REMINDER = "Opening and Closing Checklist";
+const WEEKLY_REMINDERS = {
+  Monday: "Coffee Machine Calibration",
+  Tuesday: "RCI Delivery",
+  Wednesday: "RCI Ordering and Coffee Machine Calibration",
+  Thursday: "Weekly Pastries Count and Pastries Ordering",
+  Friday: "Coffee Machine Calibration",
+  Saturday: "General Cleaning",
+  Sunday: "General Cleaning"
+};
+
+const reminder = document.createElement("section");
+reminder.setAttribute("aria-label", "Reminder for today");
+reminder.style.cssText = "margin-bottom:24px; padding:8px 12px; border:1px solid #f59e0b; border-radius:8px; " +
+  "background:rgba(245,158,11,0.12); animation:fade-up 0.8s ease-out 0.35s backwards;";
+document.querySelector(".filters").before(reminder); // between statistics and filters
+
+const BELL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle">' +
+  '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg>';
+
+function showReminder() {
+  const today = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Manila" }).format(new Date());
+  const tasks = [WEEKLY_REMINDERS[today], DAILY_REMINDER].filter(Boolean);
+  reminder.innerHTML = '<h2 style="font-size:0.75rem">' + BELL +
+    ' <span style="vertical-align:middle">REMINDER FOR TODAY (' + today + ")</span></h2>" +
+    '<ul style="margin:4px 0 0 18px; font-size:0.75rem">' + tasks.map((task) => "<li>" + task + "</li>").join("") + "</ul>";
+  reminder.hidden = tasks.length === 0;
+}
+
+showReminder();
+setInterval(showReminder, 60000); // changes over at midnight
+
+/* ===== 14. Slower animation when pinning or unpinning ===== */
+const PIN_ANIMATION_MS = 1400; // bigger number = slower
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".pin-btn");
+  if (!button) return;
+
+  cards.forEach((card) => (card.style.animation = "none")); // only the tapped card moves
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  button.closest(".card").animate(
+    [
+      { opacity: 0, transform: "translateY(30px)" },
+      { opacity: 1, transform: "translateY(0)" }
+    ],
+    { duration: PIN_ANIMATION_MS, easing: "ease-out" }
+  );
+});
+
+/* ===== 15. Schaerer 3D Guide: its own button and menu link ===== */
+function guideLink(className, css, html) {
+  const link = document.createElement("a");
+  link.href = "schaerer-barista.html";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.className = className;
+  link.style.cssText = css;
+  link.innerHTML = html;
+  return link;
+}
+
+const CUP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">' +
+  '<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z M17 11h1a3 3 0 0 1 0 6h-2 M8 3v3 M12 3v3"/></svg>';
+
+// Unique button on the dashboard
+document.querySelector(".filters").before(guideLink("",
+  "display:flex; align-items:center; gap:12px; margin-bottom:24px; padding:14px 18px; border-radius:14px; " +
+  "text-decoration:none; color:#ffffff; background:linear-gradient(120deg, #273880, #b45309); " +
+  "box-shadow:0 6px 16px rgba(39,56,128,0.3); animation:fade-up 0.8s ease-out 0.35s backwards;",
+  CUP + '<span style="flex:1"><strong style="display:block">Schaerer Barista 3D Guide</strong>' +
+  '<small>Learn the machine and take the quiz</small></span><span aria-hidden="true">›</span>'));
+
+// Link inside the burger menu
+document.querySelector("#sidebar nav").appendChild(guideLink("nav-link", "text-decoration:none;",
+  CUP.replace(/28/g, "20").replace("flex-shrink:0", "vertical-align:middle") +
+  '<span style="margin-left:10px; vertical-align:middle">3D Barista Guide</span>'));
