@@ -364,6 +364,7 @@ function pick(p){
 parts.forEach(p => { const li = document.createElement("li"); li.textContent = p.n + ". " + p.name; li.onclick = () => { pick(p); if(innerWidth <= 860) scrollTo({top:0, behavior:"smooth"}); }; $("list").appendChild(li); });
 $("group").innerHTML = "<option value=''>All categories</option>" + Object.keys(GROUPS).map(g => "<option>" + g + "</option>").join("");
 $("search").oninput = renderList; $("group").onchange = renderList; renderList();
+let fullAt = 0;
 function setFull(on){
   document.body.classList.toggle("full", on);
   $("full").textContent = on ? "✕" : "⛶";
@@ -372,7 +373,11 @@ function setFull(on){
     if(on) document.documentElement.requestFullscreen?.().catch(() => {});
     else if(document.fullscreenElement) document.exitFullscreen();
   } catch {}
-  scrollTo(0,0); show(null); resize(); front();
+  // Only hide or show the display: keep the same camera view and selected part
+  fullAt = Date.now();
+  document.body.classList.toggle("picked", !!current);
+  pins.forEach((pin,i) => pin.visible = current ? current.n === i+1 : !on);
+  scrollTo(0,0); resize();
 }
 $("full").onclick = () => setFull(!document.body.classList.contains("full"));
 document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement && document.body.classList.contains("full")) setFull(false); });
@@ -403,7 +408,7 @@ function resize(){ const s = $("stage"); renderer.setSize(s.clientWidth, s.clien
 let lastWidth = innerWidth;
 addEventListener("resize", () => {
   resize();
-  if(innerWidth === lastWidth) return; // ignore the phone's address bar showing and hiding
+  if(innerWidth === lastWidth || Date.now() - fullAt < 1500){ lastWidth = innerWidth; return; } // ignore the phone's address bar showing and hiding
   lastWidth = innerWidth;
   pins.forEach(s => s.scale.setScalar(innerWidth < 600 ? 29 : 21));
   front();
