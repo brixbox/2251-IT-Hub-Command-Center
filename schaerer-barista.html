@@ -72,20 +72,17 @@ button{min-height:44px;touch-action:manipulation}
 }
 #full{position:absolute;top:62px;right:10px;width:44px;height:44px;border-radius:12px;padding:0;font-size:20px}
 .quiz #full{display:none}
-body.full{overflow:hidden}
-body.full .stage{position:fixed;inset:0;width:100%;height:100%;z-index:5}
+/* Hide the display: same layout and view, only the buttons and text disappear */
 body.full .bar,body.full .tools,body.full #theme{display:none}
-body.full #full{top:calc(10px + env(safe-area-inset-top))}
-body.full aside{display:none}
-body.full.picked aside{display:block;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:10px;width:min(520px,calc(100% - 20px));max-height:42vh;min-height:0;overflow:auto;padding:0;border:0;background:transparent}
-body.full aside h1,body.full #filters,body.full #list{display:none}
-body.full .box{margin:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.full aside{background:transparent;border-color:transparent}
+body.full aside>*{visibility:hidden}
+body.full.picked aside .box{visibility:visible}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Full screen">⛶</button><div id="score"></div>
+    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display">👁︎</button><div id="score"></div>
   </div>
   <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="filters">
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
@@ -367,20 +364,15 @@ $("search").oninput = renderList; $("group").onchange = renderList; renderList()
 let fullAt = 0;
 function setFull(on){
   document.body.classList.toggle("full", on);
-  $("full").textContent = on ? "✕" : "⛶";
-  $("full").setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
-  try { // real full screen where the browser allows it
-    if(on) document.documentElement.requestFullscreen?.().catch(() => {});
-    else if(document.fullscreenElement) document.exitFullscreen();
-  } catch {}
-  // Only hide or show the display: keep the same camera view and selected part
+  $("full").textContent = on ? "✕" : "👁︎";
+  $("full").setAttribute("aria-label", on ? "Show display" : "Hide display");
+// Only hide or show the display: keep the same camera view and selected part
   fullAt = Date.now();
   document.body.classList.toggle("picked", !!current);
   pins.forEach((pin,i) => pin.visible = current ? current.n === i+1 : !on);
-  scrollTo(0,0); resize();
+  resize();
 }
 $("full").onclick = () => setFull(!document.body.classList.contains("full"));
-document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement && document.body.classList.contains("full")) setFull(false); });
 new ResizeObserver(resize).observe($("stage"));
 function setMode(m){
   stopTimer();
