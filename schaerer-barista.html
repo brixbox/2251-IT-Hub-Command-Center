@@ -173,7 +173,7 @@ box(18,348,482,390,90,200,steel);                 // front steel base
 [62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
 decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
   [["sch","#1b2430"],["ae","#d01c1c"],["rer","#1b2430"]].forEach(([t,c]) => { g.fillStyle=c; g.fillText(t,x,8); x += g.measureText(t).width; }); }).position.z = 221;
-box(100,88,347,90,1,221,dark); // horizontal line between the buttons, above the touchscreen
+box(92,109.5,355,111.5,1,221,dark); // horizontal line between the buttons, above the touchscreen
 text(250,167,50,13,"barista","#1b2430","500 11px sans-serif",221);
 box(236,173,264,175,1,221,mat(0xc8321e));
 [[215,362],[285,362]].forEach(([px,py]) => decal(px,py,56,20,g => { g.fillStyle="#fff"; g.fillRect(0,0,56,20); g.fillStyle="#222"; g.fillRect(2,2,52,4); g.fillStyle="#999"; for(let i=9;i<19;i+=3) g.fillRect(3,i,48,1); }).position.z = 246);
