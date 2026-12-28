@@ -83,6 +83,16 @@ body.full .stage{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-
 body.full aside{position:fixed;z-index:6;left:0;right:0;bottom:0;min-height:0;max-height:40vh;overflow:auto;border:0;pointer-events:none}
 body.full.picked aside .box{pointer-events:auto}
 body.full aside h1,body.full #filters,body.full #list{display:none}
+/* Soft transitions for showing and hiding the display */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes slide-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .bar,.tools,#theme{animation:fade-in .6s ease}
+  aside>*{transition:opacity .5s ease}
+  body.full.picked aside .box{animation:slide-up .5s ease-out}
+}
+body.full aside>*{opacity:0}
+body.full.picked aside .box{opacity:1}
 </style>
 </head>
 <body>
@@ -163,7 +173,7 @@ box(18,348,482,390,90,200,steel);                 // front steel base
 [62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
 decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
   [["sch","#1b2430"],["ae","#d01c1c"],["rer","#1b2430"]].forEach(([t,c]) => { g.fillStyle=c; g.fillText(t,x,8); x += g.measureText(t).width; }); }).position.z = 221;
-box(92,109.5,355,111.5,1,221,dark); // horizontal line between the buttons, above the touchscreen
+box(100,88,347,90,1,221,dark); // horizontal line between the buttons, above the touchscreen
 text(250,167,50,13,"barista","#1b2430","500 11px sans-serif",221);
 box(236,173,264,175,1,221,mat(0xc8321e));
 [[215,362],[285,362]].forEach(([px,py]) => decal(px,py,56,20,g => { g.fillStyle="#fff"; g.fillRect(0,0,56,20); g.fillStyle="#222"; g.fillRect(2,2,52,4); g.fillStyle="#999"; for(let i=9;i<19;i+=3) g.fillRect(3,i,48,1); }).position.z = 246);
@@ -201,7 +211,7 @@ part("Touchscreen panel","Shows machine status, menus and settings.",[273,100],(
   decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
 part("Powersteam knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
 const wand = (px,dir,straight) => () => { if(straight) rod([px,180,225],[px,200,225],5,chrome); else rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); rod([px,205,226],[px,210,226],10,chrome); rod([px,312,234],[px,334,235],5,chrome); };
-part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],wand(72,1,true));
+part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); });
 part("Brewing group with portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
@@ -374,6 +384,7 @@ function setFull(on){
 // Only hide or show the display: keep the same camera view and selected part
   fullAt = Date.now();
   const oldHeight = $("stage").clientHeight;
+  const before = $("view").getBoundingClientRect();
   document.body.classList.toggle("full", on);
   document.body.classList.toggle("picked", !!current);
   pins.forEach((pin,i) => pin.visible = current ? current.n === i+1 : !on);
@@ -381,6 +392,11 @@ function setFull(on){
   // Keep the machine the same size; only the visible area gets bigger
   camera.zoom = on ? oldHeight / $("stage").clientHeight : 1;
   camera.updateProjectionMatrix();
+  // Glide the machine from its old position to the new one
+  const after = $("view").getBoundingClientRect();
+  const shift = (before.top + before.height/2) - (after.top + after.height/2);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    $("view").animate([{transform:"translateY(" + shift + "px)"}, {transform:"translateY(0)"}], {duration:600, easing:"ease-in-out"});
 }
 $("full").onclick = () => setFull(!document.body.classList.contains("full"));
 new ResizeObserver(resize).observe($("stage"));
