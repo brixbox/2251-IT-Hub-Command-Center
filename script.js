@@ -48,6 +48,16 @@ const TOOLS = [
     ] }
 ];
 
+/* ===== Categories: a tool can belong to more than one ===== */
+const CATS = { daily: "Daily Operations", cash: "Cash & Stock", clean: "Cleaning & Quality",
+  reports: "Reports & Performance", maint: "Maintenance & Equipment", training: "Training & Development" };
+const TOOL_CATS = {
+  "daily-stock-count": ["cash", "daily"], "cash-management": ["cash", "daily"],
+  "cleaning-monitoring": ["clean", "daily"], "weekly-stocktake": ["cash"],
+  "weekly-status-report": ["reports"], "outlet-maintenance": ["maint"]
+};
+const catsOf = (id) => TOOL_CATS[id] || ["reports"];
+
 /* ===== Icons: simple line drawings, no downloads needed ===== */
 const ICONS = {
   box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
@@ -118,7 +128,7 @@ function createCard(tool) {
   find(".desc").textContent = tool.desc;
 
   const status = find(".status-tag");
-  status.textContent = ready ? "Ready" : "Not yet ready";
+  status.textContent = ready ? "Ready" : "Not Ready";
   status.classList.toggle("needs-link", !ready);
 
   subLinks.forEach((item) => {
@@ -173,7 +183,9 @@ function createCard(tool) {
   find(".card-top").append(copyButton, pinButton);
   find(".card-top").after(status);
 
+  card.dataset.ready = ready ? "yes" : "no";
   card.searchText = [
+    ...catsOf(tool.id).map((key) => CATS[key]),
     tool.title, tool.desc, tool.keywords, status.textContent,
     ...subLinks.map((item) => item.label)
   ].join(" ").toLowerCase();
@@ -184,12 +196,25 @@ function createCard(tool) {
 /* ===== 4. Pins, filters, search and statistics ===== */
 function renderPins() {
   const pinnedIds = loadPinnedIds();
+  sectionGrids.weekly.querySelectorAll(".group-label").forEach((label) => label.remove());
 
-  // Put every card back in its own section, then move pinned ones up.
-  cards.forEach((card) => sectionGrids[card.dataset.section].appendChild(card));
+  // "Pinned & Daily": pinned tools first, then the daily tools.
   pinnedIds.forEach((id) => {
     const card = cards.find((c) => c.dataset.id === id);
-    if (card) pinnedGrid.appendChild(card);
+    if (card) sectionGrids.daily.appendChild(card);
+  });
+  const rest = cards.filter((card) => !pinnedIds.includes(card.dataset.id));
+  rest.filter((c) => c.dataset.section === "daily").forEach((c) => sectionGrids.daily.appendChild(c));
+
+  // Weekly tools, grouped by category.
+  Object.keys(CATS).forEach((key) => {
+    const group = rest.filter((c) => c.dataset.section === "weekly" && catsOf(c.dataset.id)[0] === key);
+    if (!group.length) return;
+    const label = document.createElement("h3");
+    label.className = "group-label";
+    label.dataset.group = key;
+    label.textContent = CATS[key];
+    sectionGrids.weekly.append(label, ...group);
   });
 
   cards.forEach((card) => {
@@ -199,29 +224,46 @@ function renderPins() {
     button.classList.toggle("active", isPinned);
     button.innerHTML = iconSvg("pin", 18);
     button.setAttribute("aria-label", isPinned ? "Unpin" : "Pin");
-    button.title = isPinned ? "Unpin" : "Pin";
     button.setAttribute("aria-pressed", String(isPinned));
   });
+  $("statPinned").textContent = cards.filter((c) => pinnedIds.includes(c.dataset.id)).length;
+}
 
-  $("statPinned").textContent = pinnedGrid.children.length;
+function matchesFilter(card) {
+  if (activeCategory === "all") return true;
+  if (activeCategory === "ready") return card.dataset.ready === "yes";
+  if (activeCategory === "needs") return card.dataset.ready === "no";
+  if (activeCategory === "pinned") return loadPinnedIds().includes(card.dataset.id);
+  return catsOf(card.dataset.id).includes(activeCategory);
 }
 
 function applyFilters() {
   const term = searchInput.value.trim().toLowerCase();
+  cards.forEach((card) =>
+    card.classList.toggle("hidden", !(matchesFilter(card) && card.searchText.includes(term))));
 
-  cards.forEach((card) => {
-    const inCategory = activeCategory === "all" || card.dataset.category === activeCategory;
-    card.classList.toggle("hidden", !(inCategory && card.searchText.includes(term)));
-  });
-
-  // Hide headings that have nothing under them.
-  [pinnedGrid, ...Object.values(sectionGrids)].forEach((grid) => {
+  pinnedGrid.classList.add("hidden");
+  $("pinnedSectionTitle").classList.add("hidden");
+  Object.values(sectionGrids).forEach((grid) => {
     const empty = !grid.querySelector(".card:not(.hidden)");
     grid.classList.toggle("hidden", empty);
     grid.previousElementSibling.classList.toggle("hidden", empty);
   });
+  sectionGrids.weekly.querySelectorAll(".group-label").forEach((label) => {
+    label.hidden = !cards.some((c) => c.parentElement === sectionGrids.weekly &&
+      !c.classList.contains("hidden") && catsOf(c.dataset.id)[0] === label.dataset.group);
+  });
 
-  $("emptyMessage").hidden = cards.some((card) => !card.classList.contains("hidden"));
+  // The 3D guide counts as the Training item.
+  const guide = document.querySelector('a[href="schaerer-barista.html"]:not(.nav-link)');
+  let guideShown = false;
+  if (guide) {
+    guideShown = ["all", "training"].includes(activeCategory) &&
+      "schaerer barista 3d guide training & development quiz coffee machine".includes(term);
+    guide.style.display = guideShown ? "flex" : "none";
+  }
+  $("emptyMessage").textContent = "No tools found. Try another word or tap All.";
+  $("emptyMessage").hidden = guideShown || cards.some((card) => !card.classList.contains("hidden"));
 }
 
 /* ===== 5. Sidebar ===== */
@@ -268,7 +310,8 @@ const themeButton = $("themeToggle");
 
 function showThemeLabel() {
   const dark = document.documentElement.dataset.theme === "dark";
-  themeButton.innerHTML = iconSvg(dark ? "sun" : "moon", 18) + (dark ? " Light" : " Dark");
+  themeButton.innerHTML = iconSvg(dark ? "sun" : "moon", 20);
+  themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
 }
 
 themeButton.addEventListener("click", () => {
@@ -329,7 +372,7 @@ document.querySelectorAll(".nav-link").forEach((button) => {
 
 /* ===== 10. Recently opened (saved on this device) ===== */
 const RECENT_KEY = "hub_recent_links";
-const RECENT_LIMIT = 4;
+const RECENT_LIMIT = 3;
 
 // Every openable link, so saved entries always use the latest address.
 const ALL_LINKS = TOOLS.flatMap((tool) => [
@@ -356,7 +399,8 @@ function loadRecent() {
 function renderRecent() {
   const items = loadRecent()
     .map((label) => ALL_LINKS.find((link) => link.label === label))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, RECENT_LIMIT);
 
   recentList.textContent = "";
   items.forEach((item) => {
@@ -502,3 +546,58 @@ document.querySelector(".filters").before(guideLink("",
 document.querySelector("#sidebar nav").appendChild(guideLink("nav-link", "text-decoration:none;",
   CUP.replace(/28/g, "20").replace("flex-shrink:0", "vertical-align:middle") +
   '<span style="margin-left:10px; vertical-align:middle">3D Barista Guide</span>'));
+
+/* ===== 16. Dashboard structure: filters, clickable summary, clear search ===== */
+const filterBar = document.querySelector(".filters");
+const sideNav = document.querySelector("#sidebar nav");
+filterBar.textContent = "";
+sideNav.querySelectorAll(".filter-btn").forEach((button) => button.remove());
+
+function setFilter(key) {
+  activeCategory = key;
+  document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b.dataset.category === key));
+  applyFilters();
+  closeMobileMenu();
+}
+
+const guideMenuLink = sideNav.querySelector("a.nav-link");
+Object.entries({ all: "All", ...CATS }).forEach(([key, label]) => {
+  [["chip", filterBar], ["nav-link", sideNav]].forEach(([style, parent]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-btn " + style + (key === "all" ? " active" : "");
+    button.dataset.category = key;
+    button.textContent = label;
+    button.addEventListener("click", () => setFilter(key));
+    parent.insertBefore(button, parent === sideNav ? guideMenuLink : null);
+  });
+});
+
+[["statTotal", "all"], ["statReady", "ready"], ["statNeeds", "needs"], ["statPinned", "pinned"]].forEach(([id, key]) => {
+  const box = $(id).parentElement;
+  box.setAttribute("role", "button");
+  box.tabIndex = 0;
+  box.style.cursor = "pointer";
+  box.addEventListener("click", () => setFilter(key));
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter") setFilter(key); });
+});
+$("statNeeds").nextElementSibling.textContent = "Not Ready";
+sectionGrids.daily.previousElementSibling.textContent = "Pinned & Daily Tools";
+sectionGrids.weekly.previousElementSibling.textContent = "Weekly & Ongoing Trackers";
+
+const clearButton = document.createElement("button");
+clearButton.type = "button";
+clearButton.className = "menu-btn";
+clearButton.textContent = "✕";
+clearButton.setAttribute("aria-label", "Clear search");
+clearButton.hidden = true;
+searchInput.after(clearButton);
+searchInput.placeholder = "Search tools or category";
+searchInput.addEventListener("input", () => (clearButton.hidden = !searchInput.value));
+clearButton.addEventListener("click", () => {
+  searchInput.value = "";
+  clearButton.hidden = true;
+  applyFilters();
+  searchInput.focus();
+});
+applyFilters();
