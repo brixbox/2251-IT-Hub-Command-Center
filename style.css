@@ -304,3 +304,11 @@ body { font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Ro
 .card .pill { min-height: 40px; padding: 0 12px; }
 .card-actions { padding-top: 10px; }
 @media (min-width: 481px) { .grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); } }
+
+/* ===== Dashboard structure ===== */
+.filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.filters .chip { flex-shrink: 0; white-space: nowrap; }
+.stat strong { font-size: 2rem; font-weight: 700; }
+.group-label { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
+.theme-btn { width: 44px; padding: 0; }
+@media (max-width: 480px) { .stat strong { font-size: 1.4rem; } .topbar { padding: 10px 12px; gap: 8px; } }
