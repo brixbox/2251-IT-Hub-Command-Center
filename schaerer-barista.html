@@ -82,7 +82,7 @@ body.full.picked aside .box{visibility:visible}
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display">👁︎</button><div id="score"></div>
+    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="score"></div>
   </div>
   <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="filters">
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
@@ -364,7 +364,7 @@ $("search").oninput = renderList; $("group").onchange = renderList; renderList()
 let fullAt = 0;
 function setFull(on){
   document.body.classList.toggle("full", on);
-  $("full").textContent = on ? "✕" : "👁︎";
+  $("full").innerHTML = on ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M6 6l12 12 M18 6L6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   $("full").setAttribute("aria-label", on ? "Show display" : "Hide display");
 // Only hide or show the display: keep the same camera view and selected part
   fullAt = Date.now();
