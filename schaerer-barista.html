@@ -210,7 +210,19 @@ part("Touchscreen panel","Shows machine status, menus and settings.",[273,100],(
   box(215,112,287,149,6,222,black);
   decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
 part("Powersteam knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
-const wand = (px,dir,straight) => () => { if(straight) rod([px,180,225],[px,200,225],5,chrome); else rod([px+dir*12,188,130],[px,200,225],5,chrome); rod([px,200,225],[px,330,235],4,black); rod([px,205,226],[px,245,229],9,black); rod([px,205,226],[px,210,226],10,chrome); rod([px,312,234],[px,334,235],5,chrome); };
+// Smooth bent tube through [photo x, photo y, depth] points
+function bend(points, r, m){
+  const curve = new THREE.CatmullRomCurve3(points.map(([x,y,z]) => new THREE.Vector3(X(x), Y(y), z)));
+  add(new THREE.TubeGeometry(curve, 40, r*1.5, 16), m, 0, 0, 0);
+}
+// Manual steam wand, shaped like the real one
+function manualWand(){
+  bend([[414,180,140],[415,194,205],[423,206,224],[428,213,226]], 3.5, chrome);
+  bend([[427,212,226],[437,228,228],[442,246,228],[440,262,228],[436,272,228]], 4.5, black);   // curved grip
+  bend([[436,224,228],[452,222,228],[458,230,228],[459,250,228],[453,258,228],[440,260,228]], 2, black); // loop handle
+  rod([436,270,228],[436,312,228], 4, chrome);                                              // lower tube
+  rod([436,309,228],[436,320,228], 6, chrome);                                              // tip
+}
 part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); });
 part("Brewing group with portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
@@ -218,7 +230,7 @@ part("Brewing group with portafilter","Where the coffee is brewed; hold the hot 
 part("Pressure bar","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
 part("Hot water outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,206,210],5,chrome); rod([396,206,210],[396,211,210],8,steel); rod([396,211,210],[396,213,210],5,black); });
-part("Powersteam outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],wand(424,-1));
+part("Powersteam outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],manualWand);
 part("SteamJet (cup warmer)","Warms upside-down cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
 part("Drip grids","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
   box(l,340,r,348,160,170,steel); for(let z=105; z<=240; z+=15) box(l+4,338,r-4,340,5,z,dark); }));
