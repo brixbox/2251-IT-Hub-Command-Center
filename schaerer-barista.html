@@ -93,6 +93,31 @@ body.full aside h1,body.full #filters,body.full #list{display:none}
 }
 body.full aside>*{opacity:0}
 body.full.picked aside .box{opacity:1}
+/* Component panel */
+.box .tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a93a0}
+.pname{font-size:22px;line-height:1.25;margin:2px 0 8px}
+.box .desc{margin-bottom:4px}
+.box .learn{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;margin-top:12px;background:#273880;border-color:#273880;color:#fff}
+.box .learn.done{background:#15803d;border-color:#15803d}
+.box .link{align-self:center;display:block;margin:2px auto 0;background:transparent;border:0;font-weight:500;font-size:13px;text-decoration:underline;color:inherit}
+.dark .box .learn{background:#3b52b4;color:#fff}.dark .box .learn.done{background:#15803d}.dark .box .link{background:transparent;border:0}
+.box .step{border-top:1px solid #d5dae0;padding-top:10px}.dark .box .step{border-color:#374151}
+.box .nav{order:0;margin:10px 0 0}
+/* Component list */
+#list{position:relative;max-height:45vh;overflow-y:auto}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:3px solid transparent;transition:background-color .18s ease,border-color .18s ease}
+#list li[hidden]{display:none}
+@media(hover:hover){#list li:not(.on):hover{background:#f1f5f9}.dark #list li:not(.on):hover{background:#222831}}
+#list li.on{background:#fdf0c2;border-left-color:#f59e0b}.dark #list li.on{background:#5c3b0a}
+#list .check{color:#16a34a;flex-shrink:0}
+@media(max-width:860px){#list{max-height:60vh}}
+/* Completion and back to top */
+#complete{display:flex;flex-direction:column;gap:6px;text-align:center;padding:14px;margin-bottom:14px;border:2px solid #16a34a;border-radius:10px;background:rgba(22,163,74,.1)}
+#complete[hidden]{display:none}
+#toQuiz{background:#15803d;border-color:#15803d;color:#fff}
+#top{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;opacity:.9;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#top[hidden]{display:none}
+.quiz #complete,body.full #complete,body.full #top{display:none}
 </style>
 </head>
 <body>
@@ -100,12 +125,13 @@ body.full.picked aside .box{opacity:1}
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="score"></div>
   </div>
-  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="filters">
+  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="complete" hidden><strong>17/17 components learned!</strong><span>Great work. Now test yourself.</span><button id="toQuiz">Go to Quiz Mode</button></div><div id="filters">
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
     <select id="group" aria-label="Category"></select>
     <div id="learnedCount"></div>
   </div><ul id="list"></ul></aside>
 </div>
+<button id="top" hidden aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5 M5 12l7-7 7 7"/></svg></button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -268,9 +294,13 @@ function show(p){
   pins.forEach((pin,i) => pin.visible = p ? p.n === i+1 : mode === "study" && !document.body.classList.contains("full"));
   document.body.classList.toggle("picked", !!p);
   [...$("list").children].forEach((li,i) => li.className = p && p.n === i+1 ? "on" : "");
+  if(p){
+    const list = $("list"), item = list.children[p.n-1];
+    list.scrollTo({top: item.offsetTop - (list.clientHeight - item.clientHeight)/2, behavior:"smooth"});
+  }
   if(!p){ $("info").textContent = "Tap a number on the machine or in the list."; return; }
   const b = new THREE.Box3().setFromObject(p.g).expandByScalar(6), c = b.getCenter(V());
-  $("info").innerHTML = "<b>" + p.n + ". " + p.name + "</b><div class='desc'>" + p.desc + "</div>";
+  $("info").innerHTML = "<h2 class='pname'>" + p.n + ". " + p.name + "</h2><div class='desc'>" + p.desc + "</div>";
   if(mode === "study"){ studyTools(p); stepper(p); }
   const s = b.getSize(V()); go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
 }
@@ -293,30 +323,34 @@ const GROUPS = {
 };
 const groupOf = p => Object.keys(GROUPS).find(g => GROUPS[g].includes(p.name));
 let learned = [], collapsed = false;
+const CHECK = '<svg class="check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Learned"><path d="M5 12l5 5 9-10"/></svg>';
 try { learned = JSON.parse(localStorage.getItem("schaerer_learned")) || []; } catch {}
 function renderList(){
   const term = $("search").value.trim().toLowerCase(), group = $("group").value;
   [...$("list").children].forEach((li,i) => {
     const p = parts[i], done = learned.includes(p.name);
-    li.textContent = (done ? "✓ " : "") + p.n + ". " + p.name;
+    li.innerHTML = "<span>" + p.n + ". " + p.name + "</span>" + (done ? CHECK : "");
     li.hidden = (group && groupOf(p) !== group) || !(p.name + " " + p.desc).toLowerCase().includes(term);
   });
-  $("learnedCount").textContent = "Learned: " + parts.filter(p => learned.includes(p.name)).length + " / " + parts.length;
+  const count = parts.filter(p => learned.includes(p.name)).length;
+  $("learnedCount").textContent = "Learned: " + count + " / " + parts.length;
+  $("complete").hidden = count < parts.length;
 }
 function studyTools(p){
   const box = $("info"), desc = box.querySelector(".desc");
-  const tag = document.createElement("small"); tag.textContent = groupOf(p); box.prepend(tag);
+  const tag = document.createElement("small"); tag.className = "tag"; tag.textContent = groupOf(p); box.prepend(tag);
   const toggle = document.createElement("button"), mark = document.createElement("button");
   const label = () => { desc.hidden = collapsed; toggle.textContent = collapsed ? "Show description" : "Hide description";
-    mark.textContent = learned.includes(p.name) ? "✓ Learned" : "Mark as Learned"; };
+    const isDone = learned.includes(p.name);
+    mark.innerHTML = isDone ? CHECK + " Learned" : "Mark as Learned"; mark.classList.toggle("done", isDone); mark.setAttribute("aria-pressed", isDone); };
   toggle.onclick = () => { collapsed = !collapsed; label(); };
   mark.onclick = () => {
     learned = learned.includes(p.name) ? learned.filter(n => n !== p.name) : learned.concat(p.name);
     try { localStorage.setItem("schaerer_learned", JSON.stringify(learned)); } catch {}
     label(); renderList();
   };
-  const row = document.createElement("div"); row.className = "step"; row.append(toggle, mark);
-  label(); box.appendChild(row);
+  mark.className = "learn"; toggle.className = "link";
+  label(); box.append(mark, toggle);
 }
 /* ---------- Quiz types ---------- */
 const TYPES = { identify:"Identify the Component", choice:"Multiple Choice", hotspot:"Hotspot Challenge", timed:"Timed Challenge (60s)" };
@@ -420,6 +454,11 @@ function setMode(m){
 }
 $("study").onclick = () => setMode("study"); $("quiz").onclick = () => setMode("quiz");
 $("front").onclick = front;
+$("toQuiz").onclick = () => { setMode("quiz"); scrollTo({top:0, behavior:"smooth"}); };
+const scrollers = [document.querySelector("aside"), $("list")];
+const checkTop = () => $("top").hidden = !(scrollY > 300 || scrollers.some(el => el.scrollTop > 200));
+[window, ...scrollers].forEach(el => el.addEventListener("scroll", checkTop, {passive:true}));
+$("top").onclick = () => [window, ...scrollers].forEach(el => el.scrollTo({top:0, behavior:"smooth"}));
 $("angle").onclick = () => go(V(frontDistance()*.5, 520, frontDistance()*.85), V(0,270,0));
 $("pins").onclick = () => pins.forEach(s => s.visible = !s.visible);
 
