@@ -1,3 +1,6 @@
+/* ===== SITE INFO: update these whenever you upload changes ===== */
+const SITE_INFO = { version: "1.1.0", updated: "December 29, 2026" };
+
 /* =========================================================
    1. TOOL LIST: edit this part to add or change tools
    section:  "daily" or "weekly"
@@ -59,25 +62,12 @@ const TOOL_CATS = {
 const catsOf = (id) => TOOL_CATS[id] || ["reports"];
 
 /* ===== Icons: simple line drawings, no downloads needed ===== */
-const ICONS = {
-  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
-  wallet: '<path d="M3 6h15v3 M3 6v13h18V9H3 M16 14h2"/>',
-  checklist: '<path d="M4 6l2 2 3-4 M12 6h8 M4 13l2 2 3-4 M12 13h8 M12 20h8"/>',
-  chart: '<path d="M4 4v16h16 M8 16v-5 M12 16V8 M16 16v-7"/>',
-  document: '<path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7"/>',
-  wrench: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 2 3-1a4 4 0 0 1-5 5l-8 8-3-3 8-8z"/>',
-  copy: '<path d="M9 9h11v11H9z M5 15H4V4h11v1"/>',
-  pin: '<path d="M9 3h6l-1 6 3 4H7l3-4z M12 13v8"/>',
-  check: '<path d="M5 12l5 5 9-10"/>',
-  grid: '<path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/>',
-  moon: '<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/>'
-};
+const LUCIDE_NAMES = { box: "package", checklist: "list-checks", chart: "chart-column",
+  document: "file-text", grid: "layout-dashboard" };
 
 function iconSvg(name, size) {
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
-    'style="vertical-align:middle">' + (ICONS[name] || ICONS.document) + '</svg>';
+  return '<i data-lucide="' + (LUCIDE_NAMES[name] || name) + '" width="' + size + '" height="' + size +
+    '" stroke-width="1.8" aria-hidden="true"></i>';
 }
 
 /* ===== 2. Storage (swap for a cloud database later) ===== */
@@ -123,7 +113,7 @@ function createCard(tool) {
   card.dataset.section = tool.section;
   card.dataset.category = tool.category;
 
-  find(".icon").innerHTML = iconSvg(tool.icon, 28);
+  find(".icon").innerHTML = iconSvg(tool.icon, 24);
   find(".title").textContent = tool.title;
   find(".desc").textContent = tool.desc;
 
@@ -149,20 +139,8 @@ function createCard(tool) {
     openButton.setAttribute("aria-disabled", "true");
   }
 
-  const copyButton = find(".copy-btn");
-  copyButton.addEventListener("click", async () => {
-    if (!ready) {
-      copyButton.title = "Add a link first";
-    } else {
-      try {
-        await navigator.clipboard.writeText(new URL(tool.url, location.href).href);
-        copyButton.innerHTML = iconSvg("check", 18);
-      } catch {
-        copyButton.title = "Copy failed";
-      }
-    }
-    setTimeout(() => (copyButton.innerHTML = iconSvg("copy", 18)), 1400);
-  });
+  find(".copy-btn")?.remove();
+  openButton.insertAdjacentHTML("beforeend", iconSvg("external-link", 16));
 
   find(".pin-btn").addEventListener("click", () => {
     const current = loadPinnedIds();
@@ -175,12 +153,8 @@ function createCard(tool) {
 
   // Compact layout: icon, title, copy and pin share one row
   const pinButton = find(".pin-btn");
-  copyButton.innerHTML = iconSvg("copy", 18);
-  copyButton.setAttribute("aria-label", "Copy link");
-  copyButton.title = "Copy link";
-  copyButton.disabled = !ready;
   find(".icon").after(find(".title"));
-  find(".card-top").append(copyButton, pinButton);
+  find(".card-top").append(pinButton);
   find(".card-top").after(status);
 
   card.dataset.ready = ready ? "yes" : "no";
@@ -222,8 +196,10 @@ function renderPins() {
     const button = card.querySelector(".pin-btn");
     card.classList.toggle("pinned", isPinned);
     button.classList.toggle("active", isPinned);
-    button.innerHTML = iconSvg("pin", 18);
-    button.setAttribute("aria-label", isPinned ? "Unpin" : "Pin");
+    button.innerHTML = iconSvg("pin", 20);
+    const name = card.querySelector(".title").textContent;
+    button.title = isPinned ? "Unpin" : "Pin";
+    button.setAttribute("aria-label", (isPinned ? "Unpin " : "Pin ") + name);
     button.setAttribute("aria-pressed", String(isPinned));
   });
   $("statPinned").textContent = cards.filter((c) => pinnedIds.includes(c.dataset.id)).length;
@@ -601,3 +577,107 @@ clearButton.addEventListener("click", () => {
   searchInput.focus();
 });
 applyFilters();
+
+/* ===== 17. Icons, swipe hint and footer ===== */
+function useBellIcon() {
+  const old = reminder.querySelector("h2 svg:not([data-lucide])");
+  if (old) old.outerHTML = iconSvg("bell", 16);
+}
+new MutationObserver(useBellIcon).observe(reminder, { childList: true });
+useBellIcon();
+
+$("menuToggle").setAttribute("aria-label", "Show or hide menu");
+const banner = document.querySelector('a[href="schaerer-barista.html"]:not(.nav-link)');
+if (banner) {
+  banner.querySelector("svg").outerHTML = iconSvg("graduation-cap", 28);
+  banner.lastElementChild.innerHTML = iconSvg("chevron-right", 20);
+  guideMenuLink.querySelector("svg").outerHTML = iconSvg("graduation-cap", 20);
+}
+const NAV_ICONS = { all: "layout-dashboard", daily: "calendar-check", cash: "wallet", clean: "list-checks",
+  reports: "chart-no-axes-combined", maint: "wrench", training: "graduation-cap" };
+sideNav.querySelectorAll(".filter-btn").forEach((button) =>
+  button.insertAdjacentHTML("afterbegin", iconSvg(NAV_ICONS[button.dataset.category], 20)));
+
+const searchIcon = document.createElement("span");
+searchIcon.className = "search-icon";
+searchIcon.innerHTML = iconSvg("search", 18);
+searchInput.before(searchIcon);
+clearButton.innerHTML = iconSvg("x", 18);
+
+// Swipe hint for the category bar
+const filterWrap = document.createElement("div");
+filterWrap.className = "filter-wrap";
+filterBar.before(filterWrap);
+filterWrap.append(filterBar);
+filterWrap.insertAdjacentHTML("beforeend", '<span class="swipe-hint" aria-hidden="true">' + iconSvg("chevron-right", 18) + "</span>");
+
+function updateSwipeHint() {
+  const max = filterBar.scrollWidth - filterBar.clientWidth;
+  filterWrap.classList.toggle("more-right", filterBar.scrollLeft < max - 4);
+  filterWrap.classList.toggle("more-left", filterBar.scrollLeft > 4);
+}
+filterBar.addEventListener("scroll", updateSwipeHint, { passive: true });
+new ResizeObserver(updateSwipeHint).observe(filterBar);
+document.fonts?.ready.then(updateSwipeHint);
+updateSwipeHint();
+
+// Footer
+const footer = document.querySelector("footer") || document.querySelector(".main").appendChild(document.createElement("footer"));
+footer.innerHTML = "<strong>2251 IT HUB</strong><span>Outlet Operations Command Center</span>" +
+  "<span>Version " + SITE_INFO.version + " • Website updated " + SITE_INFO.updated + "</span>" +
+  "<span>The update date is for this website, not for data in the trackers.</span>" +
+  "<span>For internal use by authorized 2251 IT HUB staff only.</span>";
+
+// Load Lucide, then draw every icon (including ones added later)
+const lucideScript = document.createElement("script");
+lucideScript.src = "https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js";
+lucideScript.onload = () => {
+  const draw = () => { if (document.querySelector("i[data-lucide]")) lucide.createIcons(); };
+  $("menuToggle").innerHTML = iconSvg("menu", 22);
+  new MutationObserver(draw).observe(document.body, { childList: true, subtree: true });
+  draw();
+};
+document.head.appendChild(lucideScript);
+
+/* ===== 18. One clear button inside the search box (works on iPhone too) ===== */
+const searchWrap = document.createElement("div");
+searchWrap.className = "search-wrap";
+searchIcon.before(searchWrap);
+searchWrap.append(searchIcon, searchInput, clearButton);
+clearButton.className = "search-clear";
+
+/* ===== 19. Expandable search ===== */
+let hadText = false;
+
+function setSearchOpen(open) {
+  searchWrap.classList.toggle("open", open);
+  searchInput.tabIndex = 0;
+}
+
+searchWrap.addEventListener("click", (event) => {
+  if (searchWrap.classList.contains("open") || clearButton.contains(event.target)) return;
+  setSearchOpen(true);
+  searchInput.focus();
+});
+searchInput.addEventListener("focus", () => setSearchOpen(true));
+searchInput.addEventListener("blur", () =>
+  setTimeout(() => {
+    if (!searchInput.value && !searchWrap.contains(document.activeElement)) setSearchOpen(false);
+  }, 200));
+
+// ✕ clears the text first; tapping it again (when empty) closes the search
+clearButton.addEventListener("pointerdown", () => (hadText = Boolean(searchInput.value)));
+clearButton.addEventListener("click", () => {
+  if (hadText) return;
+  searchInput.blur();
+  setSearchOpen(false);
+});
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  searchInput.value = "";
+  clearButton.hidden = true;
+  applyFilters();
+  searchInput.blur();
+  setSearchOpen(false);
+});
+setSearchOpen(false);
