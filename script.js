@@ -681,3 +681,23 @@ searchInput.addEventListener("keydown", (event) => {
   setSearchOpen(false);
 });
 setSearchOpen(false);
+
+/* ===== 20. Sidebar polish ===== */
+const sidebarBox = $("sidebar");
+sidebarBox.querySelector(".brand").innerHTML =
+  "<small>ZUS COFFEE</small><strong>2251 IT HUB</strong><span>Command Center</span>";
+
+function sectionLabel(text, beforeElement) {
+  const label = document.createElement("p");
+  label.className = "nav-section";
+  label.textContent = text;
+  sideNav.insertBefore(label, beforeElement);
+}
+sectionLabel("Main Menu", sideNav.querySelector('.filter-btn[data-category="all"]'));
+sectionLabel("Learning & Development", sideNav.querySelector('.filter-btn[data-category="training"]'));
+
+const about = document.createElement("div");
+about.className = "sidebar-about";
+about.innerHTML = "<strong>About</strong><span>Outlet Operations Command Center</span>" +
+  "<span>Version " + SITE_INFO.version + " • Internal use only</span>";
+sidebarBox.appendChild(about);
