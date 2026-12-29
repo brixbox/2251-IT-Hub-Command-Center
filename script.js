@@ -53,7 +53,7 @@ const TOOLS = [
 
 /* ===== Categories: a tool can belong to more than one ===== */
 const CATS = { daily: "Daily Operations", cash: "Cash & Stock", clean: "Cleaning & Quality",
-  reports: "Reports & Performance", maint: "Maintenance & Equipment", training: "Training & Development" };
+  reports: "Reports & Performance", maint: "Maintenance & Equipment" };
 const TOOL_CATS = {
   "daily-stock-count": ["cash", "daily"], "cash-management": ["cash", "daily"],
   "cleaning-monitoring": ["clean", "daily"], "weekly-stocktake": ["cash"],
@@ -234,7 +234,7 @@ function applyFilters() {
   const guide = document.querySelector('a[href="schaerer-barista.html"]:not(.nav-link)');
   let guideShown = false;
   if (guide) {
-    guideShown = ["all", "training"].includes(activeCategory) &&
+    guideShown = activeCategory === "all" &&
       "schaerer barista 3d guide training & development quiz coffee machine".includes(term);
     guide.style.display = guideShown ? "flex" : "none";
   }
@@ -694,7 +694,7 @@ function sectionLabel(text, beforeElement) {
   sideNav.insertBefore(label, beforeElement);
 }
 sectionLabel("Main Menu", sideNav.querySelector('.filter-btn[data-category="all"]'));
-sectionLabel("Learning & Development", sideNav.querySelector('.filter-btn[data-category="training"]'));
+sectionLabel("Learning & Development", guideMenuLink);
 
 const about = document.createElement("div");
 about.className = "sidebar-about";
