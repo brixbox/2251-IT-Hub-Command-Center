@@ -196,7 +196,7 @@ box(24,178,476,186,60,195,black);
 box(34,186,466,298,10,95,steel);                  // back wall
 [[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,264,82,black));
 box(18,348,482,390,90,200,steel);                 // front steel base
-[62,435].forEach(px => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, 190));
+[62,435].forEach(px => [190,-185].forEach(z => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, z)));
 decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
   [["sch","#1b2430"],["ae","#d01c1c"],["rer","#1b2430"]].forEach(([t,c]) => { g.fillStyle=c; g.fillText(t,x,8); x += g.measureText(t).width; }); }).position.z = 221;
 box(92,109.5,355,111.5,1,221,dark); // horizontal line between the buttons, above the touchscreen
@@ -229,7 +229,25 @@ decal(250,150,80,52,g => {
   g.fillStyle = "#fff"; g.font = "13px sans-serif"; g.textAlign = "center"; g.fillText("barista",40,36);
 }).position.z = -237;
 scene.children[scene.children.length-1].rotation.y = Math.PI;
-[140, 360].forEach(px => box(px-45,168,px+45,170,1,-237,black));
+[140, 360].forEach(px => box(px-45,149,px+45,151,1,-237,black));
+
+box(18,376,482,390,390,-37,steel);                // stainless underside
+
+/* ---------- Screws and power button on top ---------- */
+[108,378].forEach(px => {
+  add(new THREE.CylinderGeometry(14,15,6,24), black, X(px), Y(66)+3, 125);
+  add(new THREE.CylinderGeometry(6,6,8,8), chrome, X(px), Y(66)+10, 125);
+});
+// Power button (lying front to back) under a whitish clear cover
+add(new THREE.CylinderGeometry(9,10,4,28), black, X(438), Y(66)+2, 125);
+const icon = decal(438,66,10,10,g => { // power symbol
+  g.fillStyle="#e8ebef"; g.beginPath(); g.arc(5,5,5,0,7); g.fill();
+  g.strokeStyle="#15803d"; g.lineWidth=1; g.lineCap="round";
+  g.beginPath(); g.arc(5,5.3,2.8,-Math.PI/2+.7, Math.PI*1.5-.7); g.stroke();
+  g.beginPath(); g.moveTo(5,1.5); g.lineTo(5,5); g.stroke(); },16);
+icon.position.set(X(438), Y(66)+4.5, 125); icon.rotation.x = -Math.PI/2;
+const cover = new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.38, roughness:.08, depthWrite:false});
+add(new THREE.SphereGeometry(1,32,16), cover, X(438), Y(66)+5, 125).scale.set(12, 10, 24);
 
 /* ---------- Parts ---------- */
 const parts = [], pins = [];
@@ -296,7 +314,7 @@ function manualWand(){
   rod([436,270,228],[436,312,228], 4, chrome);                                              // lower tube
   rod([436,309,228],[436,320,228], 6, chrome);                                              // tip
 }
-part("Autosteam Outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); });
+part("Autosteam Outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); bend([[72,230,171],[61,229,171],[57,240,171],[60,251,171],[72,252,171]], 1.6, black); });
 part("Brewing Group with Portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
