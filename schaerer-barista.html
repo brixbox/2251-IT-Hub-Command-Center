@@ -118,6 +118,15 @@ body.full.picked aside .box{opacity:1}
 #top{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;opacity:.9;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 #top[hidden]{display:none}
 .quiz #complete,body.full #complete,body.full #top{display:none}
+/* Disclaimer */
+#note{font-size:12px;line-height:1.5;color:#8a93a0;margin:14px 0 0}#note a{color:inherit}
+#disclaimer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+#disclaimer[hidden]{display:none}
+#disclaimer>div{max-width:440px;max-height:100%;overflow:auto;background:#fff;color:#1b2430;border-radius:14px;padding:20px}
+#disclaimer h2{margin:0 0 8px;font-size:19px}
+#disclaimer button{width:100%;background:#273880;border-color:#273880;color:#fff}
+.dark #disclaimer>div{background:#1b2027;color:#e7ebef}.dark #disclaimer button{background:#3b52b4;color:#fff}
+body.full aside #note{visibility:visible;opacity:1;pointer-events:auto;text-align:center;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -129,8 +138,13 @@ body.full.picked aside .box{opacity:1}
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
     <select id="group" aria-label="Category"></select>
     <div id="learnedCount"></div>
-  </div><ul id="list"></ul></aside>
+  </div><ul id="list"></ul><p id="note">Unofficial educational prototype. Not affiliated with or endorsed by Schaerer or ZUS Coffee. <a href="#" id="readNote">Read full disclaimer</a></p></aside>
 </div>
+<div id="disclaimer" role="dialog" aria-modal="true" aria-labelledby="discTitle" hidden><div>
+  <h2 id="discTitle">Project Disclaimer</h2>
+  <p>This is an independently developed, unofficial educational prototype intended for machine familiarization. Schaerer and ZUS Coffee names and related trademarks belong to their respective owners. This project is not affiliated with or endorsed by the manufacturer or company. All operating procedures should be verified against approved manufacturer documentation and company SOPs.</p>
+  <button id="agree">I understand</button>
+</div></div>
 <button id="top" hidden aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5 M5 12l7-7 7 7"/></svg></button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -544,6 +558,13 @@ function setMode(m){
 }
 $("study").onclick = () => setMode("study"); $("quiz").onclick = () => setMode("quiz");
 $("front").onclick = front;
+// Disclaimer: shown on the first visit, and any time from the link below the list
+const showNote = open => { $("disclaimer").hidden = !open; if(open) $("agree").focus(); };
+$("readNote").onclick = e => { e.preventDefault(); showNote(true); };
+$("agree").onclick = () => { showNote(false); try { localStorage.setItem("schaerer_disclaimer_ok", "yes"); } catch {} };
+let agreed = false;
+try { agreed = localStorage.getItem("schaerer_disclaimer_ok") === "yes"; } catch {}
+if(!agreed) showNote(true);
 $("toQuiz").onclick = () => { setMode("quiz"); scrollTo({top:0, behavior:"smooth"}); };
 const scrollers = [document.querySelector("aside"), $("list")];
 const checkTop = () => $("top").hidden = !(scrollY > 300 || scrollers.some(el => el.scrollTop > 200));
