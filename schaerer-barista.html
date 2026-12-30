@@ -123,7 +123,7 @@ body.full.picked aside .box{opacity:1}
 <body>
 <div class="app">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front view</button><button id="angle">Angle view</button><button id="pins">Toggle pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="score"></div>
+    <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front</button><button id="angle">Angle</button><button id="back-view">Back</button><button id="pins">Pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="score"></div>
   </div>
   <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="complete" hidden><strong>17/17 components learned!</strong><span>Great work. Now test yourself.</span><button id="toQuiz">Go to Quiz Mode</button></div><div id="filters">
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
@@ -161,9 +161,9 @@ function rod(a, b, r, m){ // a, b = [px, py, z]
   o.position.copy(p).add(q).multiplyScalar(.5);
   o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), v.normalize());
 }
-function decal(px,py,w,h,draw){ // flat drawing placed on a surface
-  const c = document.createElement("canvas"); c.width = w*8; c.height = h*8;
-  const g = c.getContext("2d"); g.scale(8,8); draw(g);
+function decal(px,py,w,h,draw,res=8){ // flat drawing placed on a surface
+  const c = document.createElement("canvas"); c.width = w*res; c.height = h*res;
+  const g = c.getContext("2d"); g.scale(res,res); draw(g);
   return add(new THREE.PlaneGeometry(w*1.5,h*1.5), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true}), X(px), Y(py), 0);
 }
 const text = (px,py,w,h,str,color,font,z) => decal(px,py,w,h,g => { g.fillStyle=color; g.font=font; g.textAlign="center"; g.textBaseline="middle"; g.fillText(str,w/2,h/2); }).position.z = z;
@@ -189,8 +189,8 @@ for(let i=0; i<900; i++){ bx.fillStyle = Math.random() > .5 ? "rgba(255,255,255,
 steel.map = new THREE.CanvasTexture(brush); steel.color.set(0xd5d9de); steel.metalness = .45;
 
 /* ---------- Body ---------- */
-box(20,74,480,300,300,-60,black);                 // rear body
-box(18,70,482,83,450,0,black);                    // top frame
+box(20,83,480,300,300,-60,black);                 // rear body
+box(18,70,482,83,375,37.5,black);                    // top frame
 box(24,82,476,178,40,200,white);                  // white front panel
 box(24,178,476,186,60,195,black);
 box(34,186,466,298,10,95,steel);                  // back wall
@@ -204,6 +204,32 @@ text(250,167,50,13,"barista","#1b2430","500 11px sans-serif",221);
 box(236,173,264,175,1,221,mat(0xc8321e));
 [[215,362],[285,362]].forEach(([px,py]) => decal(px,py,56,20,g => { g.fillStyle="#fff"; g.fillRect(0,0,56,20); g.fillStyle="#222"; g.fillRect(2,2,52,4); g.fillStyle="#999"; for(let i=9;i<19;i+=3) g.fillRect(3,i,48,1); }).position.z = 246);
 [[245,210],[405,215],[405,245]].forEach(([px,py]) => decal(px,py,26,22,g => { g.fillStyle="#fff"; g.fillRect(0,0,26,22); g.fillStyle="#999"; for(let i=4;i<20;i+=3) g.fillRect(2,i,22,1); }).position.z = 101);
+
+/* ---------- Back and sides (stainless) ---------- */
+const backLight = new THREE.DirectionalLight(0xffffff, .55); backLight.position.set(600, 800, -900); scene.add(backLight);
+box(18,84,482,390,8,-232,steel);                  // back panel
+box(36,66,464,70,300,0,steel);                  // stainless top
+const slope = new THREE.Shape(); // grey cover, [depth, height]: slants down to the back
+slope.moveTo(-150, Y(68)); slope.lineTo(-237, Y(84)); slope.lineTo(-237, Y(90)); slope.lineTo(-150, Y(78));
+add(new THREE.ExtrudeGeometry(slope, {depth:696, bevelEnabled:false}), dark, X(482), 0, 0).rotation.y = -Math.PI/2;
+// Side panels, drawn as [depth, photo y]; the notch shows the black recess
+[-354, 348].forEach(x => {
+  const shape = new THREE.Shape();
+  shape.moveTo(-236, Y(390)); shape.lineTo(214, Y(390)); shape.lineTo(214, Y(345));
+  shape.lineTo(100, Y(345)); shape.quadraticCurveTo(40, Y(345), 50, Y(300));
+  shape.lineTo(90, Y(215)); shape.quadraticCurveTo(105, Y(186), 214, Y(186));
+  shape.lineTo(226, Y(76)); shape.lineTo(-150, Y(70)); shape.lineTo(-236, Y(84));
+  add(new THREE.ExtrudeGeometry(shape, {depth:6, bevelEnabled:false}), steel, x + 6, 0, 0).rotation.y = -Math.PI/2;
+});
+// Logo plate and the two thin lines on the back
+decal(250,150,80,52,g => {
+  g.fillStyle = "#101216"; g.beginPath(); g.moveTo(8,4); g.lineTo(78,0); g.quadraticCurveTo(76,44,68,48); g.lineTo(2,52); g.quadraticCurveTo(0,8,8,4); g.fill();
+  g.font = "700 15px sans-serif"; g.textBaseline = "middle"; let x = (80 - g.measureText("schaerer").width)/2;
+  [["sch","#fff"],["ae","#e0262b"],["rer","#fff"]].forEach(([t,c]) => { g.fillStyle = c; g.fillText(t,x,19); x += g.measureText(t).width; });
+  g.fillStyle = "#fff"; g.font = "13px sans-serif"; g.textAlign = "center"; g.fillText("barista",40,36);
+}).position.z = -237;
+scene.children[scene.children.length-1].rotation.y = Math.PI;
+[140, 360].forEach(px => box(px-45,168,px+45,170,1,-237,black));
 
 /* ---------- Parts ---------- */
 const parts = [], pins = [];
@@ -221,21 +247,42 @@ function part(name, desc, pin, build){
 const key = (px,py,size) => () => { box(px-8,py-8,px+8,py+8,2,221,white); cup(px,py,224,size); };
 const pill = px => () => { box(px-28,104,px+28,117,6,222,dark); [-13,13].forEach(o => { box(px+o-11,106,px+o+11,115,4,225,chrome); cup(px+o,110.5,228,.75); }); };
 
-part("Bean hoppers","Hold the coffee beans.",[250,40],() => [176,310].forEach(px => {
-  box(px-48,48,px+48,70,70,-20,bean); rbox(px-56,22,px+56,70,85,-20,14,glass); add(new THREE.SphereGeometry(1,40,20), chrome, X(px), Y(22), -20).scale.set(48*1.5, 6*1.5, 42); }));
+part("Bean Hoppers","Hold the coffee beans.",[250,40],() => [176,310].forEach(px => {
+  box(px-48,36,px+48,70,70,-20,bean); box(px-60,63,px+60,67,96,-20,black); rbox(px-56,22,px+56,70,85,-20,14,glass); add(new THREE.SphereGeometry(1,40,20), chrome, X(px), Y(22), -20).scale.set(48*1.5, 6*1.5, 42); }));
 // One button of the left pair: o = -13 (left) or 13 (right)
 const half = o => { box(64+o-11,106,64+o+11,115,4,225,chrome); cup(64+o,110.5,228,.75); };
-part("Milk button","Heats milk using the Autosteam wand.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
-part("Milk foam button","Foams milk using the Autosteam wand.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
-part("Hot water button","Dispenses hot water, so place a container under the outlet first.",[383,134],pill(383));
-part("External grinder button","Turns off the internal grinder so you can add your own ground coffee.",[181,98],key(181,122,.9));
-part("Ristretto button","Brews a ristretto.",[128,162],key(136,141,.8));
-part("Espresso button","Brews an espresso.",[154,162],key(158,141,1));
-part("Keto button","Brews the Keto drink programmed on the machine.",[180,162],key(180,141,1.2));
-part("Touchscreen panel","Shows machine status, menus and settings.",[273,100],() => {
+part("Milk Button","Heats milk using the Autosteam wand.",[49,134],() => { box(36,104,64,117,6,222,dark); half(-13); });
+part("Milk Foam Button","Foams milk using the Autosteam wand.",[80,134],() => { box(64,104,92,117,6,222,dark); half(13); });
+part("Hot Water Button","Dispenses hot water, so place a container under the outlet first.",[383,134],pill(383));
+part("Function Key / External Grinding","Turns off the internal grinder so you can add your own ground coffee.",[181,98],key(181,122,.9));
+part("Ristretto Button","Brews a ristretto.",[128,162],key(136,141,.8));
+part("Espresso Button","Brews an espresso.",[154,162],key(158,141,1));
+part("Keto Button","Brews the Keto drink programmed on the machine.",[180,162],key(180,141,1.2));
+// Touchscreen picture, drawn after the real screen
+function drawScreen(){
+  decal(251,130.5,68,35,g => {
+    const shape = (color, points) => { g.fillStyle = color; g.beginPath(); points.forEach(([x,y],i) => g[i ? "lineTo" : "moveTo"](x,y)); g.fill(); };
+    g.fillStyle = "#07090d"; g.fillRect(0,0,68,35);
+    g.fillStyle = "#4a5058"; g.fillRect(1,17,66,10); // grey band behind the names
+    [[17,"BOSS"],[51,"LYDIA"]].forEach(([x,name]) => {
+      shape("#9fd2ff", [[x-7.5,2],[x+7.5,2],[x+7.5,4.5],[x+5,7],[x-5,7],[x-7.5,4.5]]); // group head
+      g.fillStyle = "#d8efff"; g.fillRect(x-4,7,8,3);
+      shape("#4f97dd", [[x-2,8.5],[x+2,8.5],[x+1.4,16],[x-1.4,16]]);                  // handle
+      g.fillStyle = "#b9ddff"; g.fillRect(x-1.2,14,2.4,2);
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "5px Arial, sans-serif";
+      g.fillText("3", x+6.5, 13.5);
+      g.fillStyle = "#a9d4ff"; g.fillText(name, x, 22);
+    });
+    g.strokeStyle = "#cfe8ff"; g.lineWidth = .5; g.beginPath(); // home icon
+    g.moveTo(59.5,33); g.lineTo(59.5,30); g.lineTo(62.5,27.5); g.lineTo(65.5,30); g.lineTo(65.5,33); g.closePath(); g.stroke();
+    g.strokeStyle = "#8ccf3c"; g.strokeRect(61.8,30.8,1.6,2.2);
+  }, 16).position.z = 226;
+}
+part("Touchscreen Display","Displays machine readiness, brewing-group status, beverage selections, menus, notifications, and operating functions.",[273,100],() => {
   box(215,112,287,149,6,222,black);
-  decal(251,130.5,68,33,g => { g.fillStyle="#2a5f9e"; g.fillRect(0,0,68,33); g.fillStyle="#fff"; [17,44].forEach(x => { g.fillRect(x,4,9,8); g.fillRect(x+2,13,2,4); g.fillRect(x+5,13,2,4); }); [4,27,50].forEach(x => g.fillRect(x,26,14,3)); }).position.z = 226; });
-part("Powersteam knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
+  drawScreen();
+});
+part("Powersteam Knob","Turn it to release manual steam, and turn it off when done.",[444,62],() => { disc(444,104,28,30,235,black); disc(444,104,24,44,245,chrome); disc(444,104,15,48,247,white); });
 // Smooth bent tube through [photo x, photo y, depth] points
 function bend(points, r, m){
   const curve = new THREE.CatmullRomCurve3(points.map(([x,y,z]) => new THREE.Vector3(X(x), Y(y), z)));
@@ -249,25 +296,46 @@ function manualWand(){
   rod([436,270,228],[436,312,228], 4, chrome);                                              // lower tube
   rod([436,309,228],[436,320,228], 6, chrome);                                              // tip
 }
-part("Autosteam outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); });
-part("Brewing group with portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
+part("Autosteam Outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],5,chrome); rod([72,215,170],[72,315,170],4,black); rod([72,220,171],[72,250,171],6,black); rod([72,300,170],[72,317,170],5,chrome); });
+part("Brewing Group with Portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
-part("Pressure bar","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
+part("Pressure Gauges","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
-part("Hot water outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,206,210],5,chrome); rod([396,206,210],[396,211,210],8,steel); rod([396,211,210],[396,213,210],5,black); });
-part("Powersteam outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],manualWand);
-part("SteamJet (cup warmer)","Warms upside-down cups with steam.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
-part("Drip grids","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
+part("Hot Water Outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,206,210],5,chrome); rod([396,206,210],[396,211,210],8,steel); rod([396,211,210],[396,213,210],5,black); });
+part("Powersteam Outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],manualWand);
+part("SteamJet / Steam Cup Warmer","Uses hot steam to warm cups. It can warm up to two cups simultaneously.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
+part("Cup Grid / Drip Tray","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
   box(l,340,r,348,160,170,steel); for(let z=105; z<=240; z+=15) box(l+4,338,r-4,340,5,z,dark); }));
 
-// Name labels on the hoppers
-[[176,"Boss"],[310,"Lydia"]].forEach(([px,name]) => decal(px,48,56,18,g => {
-  g.fillStyle="#fff"; g.beginPath(); g.moveTo(8,0); g.arcTo(56,0,56,18,8); g.arcTo(56,18,0,18,8); g.arcTo(0,18,0,0,8); g.arcTo(0,0,56,0,8); g.fill(); g.fillStyle="#273880"; g.font="bold 13px sans-serif";
-  g.textAlign="center"; g.textBaseline="middle"; g.fillText(name,28,10); }).position.z = 25);
+// Hopper labels, like the real stickers, on the front and back
+const BEANS = [
+  { px:176, top:"BOLD",   name:"BOSS",  roast:4, origin:"Brazil, Colombia, Ethiopia",        notes:["Dark Chocolate","Smoky"] },
+  { px:310, top:"SMOOTH", name:"LYDIA", roast:3, origin:"Indonesia, Brazil, Papua New Guinea", notes:["Nutty","Fruity"] }
+];
+function beanLabel(info){ return g => {
+  const navy = "#14235c";
+  g.beginPath(); g.ellipse(37,20,37,20,0,0,7); g.clip();
+  g.fillStyle = "#eef0fb"; g.fillRect(0,0,74,20.5); g.fillStyle = navy; g.fillRect(0,20.5,74,20);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const write = (t,x,y,size,color,weight="") => { g.fillStyle = color; g.font = weight + " " + size + "px Arial, sans-serif"; g.fillText(t,x,y); };
+  write(info.top,37,3.6,3,navy); write(info.name,37,9.4,8.5,navy,"bold"); write("Roasting Degree",26,16.5,3,navy);
+  for(let i=0; i<5; i++){ // lightning bolts
+    const x = 40 + i*4.4; g.beginPath();
+    [[2,13.5],[0,17],[1.6,17],[.6,19.8],[3.6,15.8],[2,15.8],[3.4,13.5]].forEach(([dx,y],k) => g[k ? "lineTo" : "moveTo"](x+dx,y));
+    g.closePath(); g.lineWidth = .35; g.strokeStyle = g.fillStyle = navy; i < info.roast ? g.fill() : g.stroke();
+  }
+  write("ORIGIN",37,23.4,2.8,"#fff","bold");
+  g.fillStyle = "#eef0fb"; g.fillRect(11,25.6,52,5); write(info.origin,37,28.2,2.8,navy);
+  info.notes.forEach((note,i) => write("• " + note,37,33.4 + i*3.6,3,"#fff"));
+}; }
+BEANS.forEach(info => {
+  decal(info.px,42,74,40,beanLabel(info),16).position.z = 24;
+  const back = decal(info.px,42,74,40,beanLabel(info),16); back.position.z = -64; back.rotation.y = Math.PI;
+});
 
 // Right-side buttons are the same as the left side, so tapping them selects the same part
-[["External grinder button",318,122,.9],["Ristretto button",318,141,.8],["Espresso button",340,141,1],["Keto button",362,141,1.2]].forEach(([name,px,py,size]) => {
+[["Function Key / External Grinding",318,122,.9],["Ristretto Button",318,141,.8],["Espresso Button",340,141,1],["Keto Button",362,141,1.2]].forEach(([name,px,py,size]) => {
   const g = new THREE.Group(); scene.add(g); group = g; key(px,py,size)(); group = scene;
   const match = parts.find(p => p.name === name); g.userData.n = match.n; parts.twins = (parts.twins || []).concat(g);
 });
@@ -277,7 +345,8 @@ let goal, mode = "study", target, score, left, done, lit = [], missed = [];
 const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const go = (pos, look) => goal = {pos, look};
 function frontDistance(){ const t = Math.tan(Math.PI/12); return Math.max(660/(2*t), 760/(2*t*camera.aspect)) + 220; }
-const front = () => go(V(0,290,frontDistance()), V(0,285,0));
+const showPins = () => pins.forEach(s => s.visible = mode === "study" && !document.body.classList.contains("full"));
+const front = () => { if(!current) showPins(); go(V(0,290,frontDistance()), V(0,285,0)); };
 function paint(p, color, glow){
   [p.g, ...parts.twins.filter(g => g.userData.n === p.n)].forEach(g => g.traverse(m => {
     if(!m.isMesh || !m.material.emissive) return;
@@ -315,16 +384,19 @@ function stepper(p){
 }
 /* ---------- Groups, search, learned, expand/collapse ---------- */
 const GROUPS = {
-  "Bean System": ["Bean hoppers","External grinder button"],
-  "Control Panel": ["Milk button","Milk foam button","Hot water button","Ristretto button","Espresso button","Keto button","Touchscreen panel"],
-  "Brewing System": ["Brewing group with portafilter","Pressure bar"],
-  "Milk System": ["Powersteam knob","Autosteam outlet","Powersteam outlet"],
-  "Water & Cup Area": ["Hot water outlet","SteamJet (cup warmer)","Drip grids"]
+  "Bean System": ["Bean Hoppers","Function Key / External Grinding"],
+  "Control Panel": ["Milk Button","Milk Foam Button","Hot Water Button","Ristretto Button","Espresso Button","Keto Button","Touchscreen Display"],
+  "Brewing System": ["Brewing Group with Portafilter","Pressure Gauges"],
+  "Milk System": ["Powersteam Knob","Autosteam Outlet","Powersteam Outlet"],
+  "Water & Cup Area": ["Hot Water Outlet","SteamJet / Steam Cup Warmer","Cup Grid / Drip Tray"]
 };
 const groupOf = p => Object.keys(GROUPS).find(g => GROUPS[g].includes(p.name));
 let learned = [], collapsed = false;
 const CHECK = '<svg class="check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Learned"><path d="M5 12l5 5 9-10"/></svg>';
 try { learned = JSON.parse(localStorage.getItem("schaerer_learned")) || []; } catch {}
+// Keep earlier "Learned" marks after the parts were renamed
+const RENAMED = {"Bean hoppers":"Bean Hoppers","Milk button":"Milk Button","Milk foam button":"Milk Foam Button","Hot water button":"Hot Water Button","External grinder button":"Function Key / External Grinding","Ristretto button":"Ristretto Button","Espresso button":"Espresso Button","Keto button":"Keto Button","Touchscreen panel":"Touchscreen Display","Powersteam knob":"Powersteam Knob","Autosteam outlet":"Autosteam Outlet","Brewing group with portafilter":"Brewing Group with Portafilter","Pressure bar":"Pressure Gauges","Hot water outlet":"Hot Water Outlet","Powersteam outlet":"Powersteam Outlet","SteamJet (cup warmer)":"SteamJet / Steam Cup Warmer","Drip grids":"Cup Grid / Drip Tray"};
+learned = learned.map(n => RENAMED[n] || n);
 function renderList(){
   const term = $("search").value.trim().toLowerCase(), group = $("group").value;
   [...$("list").children].forEach((li,i) => {
@@ -459,13 +531,15 @@ const scrollers = [document.querySelector("aside"), $("list")];
 const checkTop = () => $("top").hidden = !(scrollY > 300 || scrollers.some(el => el.scrollTop > 200));
 [window, ...scrollers].forEach(el => el.addEventListener("scroll", checkTop, {passive:true}));
 $("top").onclick = () => [window, ...scrollers].forEach(el => el.scrollTo({top:0, behavior:"smooth"}));
-$("angle").onclick = () => go(V(frontDistance()*.5, 520, frontDistance()*.85), V(0,270,0));
+$("back-view").onclick = () => { show(null); pins.forEach(s => s.visible = false); go(V(frontDistance()*.6, 620, -frontDistance()*.75), V(0,250,0)); };
+$("angle").onclick = () => showPins() || go(V(frontDistance()*.5, 520, frontDistance()*.85), V(0,270,0));
 $("pins").onclick = () => pins.forEach(s => s.visible = !s.visible);
 
 let down; const ray = new THREE.Raycaster();
 $("view").addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
 $("view").addEventListener("pointerup", e => {
   if(!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 8) return;
+  if(camera.position.z < 0) return; // no front parts can be tapped from behind
   const r = $("view").getBoundingClientRect();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1, y:1-(e.clientY-r.top)/r.height*2}, camera);
   const hit = ray.intersectObjects(parts.map(p => p.g).concat(parts.twins), true)[0];
