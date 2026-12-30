@@ -334,7 +334,7 @@ part("Brewing Group with Portafilter","Where the coffee is brewed; hold the hot 
   rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
 part("Pressure Gauges","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
   decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
-part("Hot Water Outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,206,210],5,chrome); rod([396,206,210],[396,211,210],8,steel); rod([396,211,210],[396,213,210],5,black); });
+part("Hot Water Outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,207,210],5,chrome); rod([396,207,210],[396,214,210],5.5,black); });
 part("Powersteam Outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],manualWand);
 part("SteamJet / Steam Cup Warmer","Uses hot steam to warm cups. It can warm up to two cups simultaneously.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
 part("Cup Grid / Drip Tray","Catch drips; clean the trays daily.",[140,322],() => [[34,215],[285,466]].forEach(([l,r]) => {
