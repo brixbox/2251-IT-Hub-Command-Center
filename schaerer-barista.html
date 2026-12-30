@@ -134,7 +134,7 @@ body.full aside #note{visibility:visible;opacity:1;pointer-events:auto;text-alig
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="bar"><a id="back" href="index.html">← Command Center</a><button id="study" aria-pressed="true">Study</button><button id="quiz" aria-pressed="false">Quiz</button></div><div class="tools"><button id="front">Front</button><button id="angle">Angle</button><button id="back-view">Back</button><button id="pins">Pins</button></div><button id="theme"></button><button id="full" aria-label="Hide display"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="score"></div>
   </div>
-  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="complete" hidden><strong>17/17 components learned!</strong><span>Great work. Now test yourself.</span><button id="toQuiz">Go to Quiz Mode</button></div><div id="filters">
+  <aside><h1>Schaerer Barista</h1><div class="box" id="info"></div><div id="complete" hidden><strong>17/17 components learned!</strong><span>Great work. Now test yourself.</span><button id="toQuiz">Go to Quiz Mode</button><button id="again">Study Again</button></div><div id="filters">
     <input id="search" type="search" placeholder="Search components" aria-label="Search components">
     <select id="group" aria-label="Category"></select>
     <div id="learnedCount"></div>
@@ -558,6 +558,13 @@ function setMode(m){
 }
 $("study").onclick = () => setMode("study"); $("quiz").onclick = () => setMode("quiz");
 $("front").onclick = front;
+// Start the study over: clears the Learned marks on this device (quiz best scores stay)
+$("again").onclick = () => {
+  learned = [];
+  try { localStorage.removeItem("schaerer_learned"); } catch {}
+  $("search").value = ""; $("group").value = "";
+  renderList(); show(parts[0]); scrollTo({top:0, behavior:"smooth"}); document.querySelector("aside").scrollTo({top:0, behavior:"smooth"});
+};
 // Disclaimer: shown on the first visit, and any time from the link below the list
 const showNote = open => { $("disclaimer").hidden = !open; if(open) $("agree").focus(); };
 $("readNote").onclick = e => { e.preventDefault(); showNote(true); };
