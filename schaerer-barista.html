@@ -208,7 +208,7 @@ box(18,70,482,83,375,37.5,black);                    // top frame
 box(24,82,476,178,40,200,white);                  // white front panel
 box(24,178,476,186,60,195,black);
 box(34,186,466,298,10,95,steel);                  // back wall
-[[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,130,5,black));
+[[18,34],[466,482]].forEach(([l,r]) => box(l,82,r,352,80,-30,black));
 box(18,348,482,390,90,200,steel);                 // front steel base
 [62,435].forEach(px => [190,-185].forEach(z => add(new THREE.CylinderGeometry(27,22,24,20), black, X(px), 12, z)));
 decal(68,93,66,16,g => { g.font="700 14px sans-serif"; g.textBaseline="middle"; let x = (66 - g.measureText("schaerer").width)/2;
@@ -232,10 +232,11 @@ function sideShape(start, steps){
   steps.forEach(c => c.length === 4 ? shape.quadraticCurveTo(c[0], Y(c[1]), c[2], Y(c[3])) : shape.lineTo(c[0], Y(c[1])));
   return shape;
 }
-const shell = sideShape([-236,390], [[252,390],[252,356],[60,356],[-25,350,-32,295],[-22,240],[-18,192,40,189],[214,182],
-  [226,76],[-150,70],[-236,84],[-268,230,-236,390]]);                          // stainless
-const trim = sideShape([214,182], [[40,189],[-18,192,-22,240],[-32,295],[-25,350,60,356],[252,356],[252,345],
-  [112,345],[78,343,76,312],[76,240],[80,217,118,215],[214,215]]);             // black C-shaped surround
+// Side profile as [depth, photo y]. Depth: 214 = front, -236 = back of the machine
+const shell = sideShape([-236,390], [[252,390],[252,356],[-50,356],[-100,351,-122,318],[-162,235],
+  [-174,205,-135,200],[-30,181,214,180],[226,76],[-150,70],[-236,84],[-268,230,-236,390]]);   // stainless
+const trim = sideShape([214,180], [[-30,181,-135,200],[-174,205,-162,235],[-122,318],[-100,351,-50,356],
+  [252,356],[252,345],[128,345],[100,343,100,318],[100,250],[102,224,142,220],[214,212]]);           // black C
 [-354, 348].forEach(x => [[shell, steel], [trim, black]].forEach(([shape, m]) =>
   add(new THREE.ExtrudeGeometry(shape, {depth:6, bevelEnabled:false, curveSegments:24}), m, x + 6, 0, 0).rotation.y = -Math.PI/2));
 // Logo plate and the two thin lines on the back
@@ -394,11 +395,54 @@ function autoTip(px,z,pin=true,body=black){
   if(pin) piece(322, 332, 1.8, 1.8, 16, chrome);  // metal pin
 }
 part("Autosteam Outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],4,black); rod([72,215,170],[72,285,170],4,black); rod([72,220,171],[72,250,171],6,black); autoTip(72,170); bend([[72,230,171],[61,229,171],[57,240,171],[60,251,171],[72,252,171]], 1.6, black); });
+// Double spout: flat neck that splits into two curved, pointed horns
+function spoutPiece(px){
+  const P = (dx,y) => [X(px+dx), Y(y)], shape = new THREE.Shape();
+  shape.moveTo(...P(-6,239)); shape.lineTo(...P(6,239)); shape.lineTo(...P(6.5,245));
+  shape.quadraticCurveTo(...P(14,247), ...P(12.5,258));   // right horn, outer edge
+  shape.quadraticCurveTo(...P(9,249), ...P(0,249));       // arch between the horns
+  shape.quadraticCurveTo(...P(-9,249), ...P(-11.5,256));  // left horn
+  shape.quadraticCurveTo(...P(-14,247), ...P(-6.5,245));
+  add(new THREE.ExtrudeGeometry(shape, {depth:6, bevelThickness:2, bevelSize:1.2, bevelOffset:-.6, bevelSegments:3, curveSegments:24}), chrome, 0, 0, 180);
+  disc(px,242.5,1.4,1,189,dark);                          // small hole on the front
+}
 part("Brewing Group with Portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
-  disc(px,190,1,1,110,chrome); add(new THREE.CylinderGeometry(52,52,36,28), chrome, X(px), Y(196), 180); add(new THREE.CylinderGeometry(40,30,34,28), steel, X(px), Y(218), 180);
-  rod([px,218,190],[px+d*7,230,240],6,chrome); rod([px+d*7,230,240],[px+d*18,247,300],10,black); }));
-part("Pressure Gauges","Shows the pressure readings.",[245,271],() => [227,263].forEach(px => { disc(px,243,15,26,112,chrome);
-  decal(px,243,24,24,g => { g.fillStyle="#fff"; g.beginPath(); g.arc(12,12,12,0,7); g.fill(); g.strokeStyle="#222"; g.lineWidth=1; g.beginPath(); g.moveTo(12,12); g.lineTo(18,6); g.stroke(); }).position.z = 126; }));
+  const ring = (top, bottom, rTop, rBottom, sides, m) =>
+    add(new THREE.CylinderGeometry(rTop, rBottom, (bottom-top)*1.5, sides), m, X(px), Y((top+bottom)/2), 180);
+  ring(183, 192, 68, 58, 8, black);        // angular black housing
+  ring(192, 213, 44, 42, 36, chrome);      // shiny group head
+  ring(213, 216, 45, 45, 36, chrome);      // lower rim
+  ring(216, 237, 30, 28, 32, steel);       // filter basket
+  ring(237, 240, 14, 12, 24, chrome);      // spout base
+  spoutPiece(px);                          // two-horned coffee spout
+  rod([px+d*2,224,200],[px+d*9,229,242],5,chrome);        // handle neck
+  rod([px+d*8,228.5,238],[px+d*11,231,252],7,chrome);     // collar
+  rod([px+d*11,231,250],[px+d*24,244,318],9,black);       // grip
+}));
+// Gauge face, like the real ones: scale from lower left (0) to lower right (max)
+function gaugeFace({max, tick, major, labels, value}){ return g => {
+  const at = (v, r) => { const a = (225 - v/max*270) * Math.PI/180; return [13 + r*Math.cos(a), 13 - r*Math.sin(a)]; };
+  const line = (from, to, width) => { g.lineWidth = width; g.beginPath(); g.moveTo(...from); g.lineTo(...to); g.stroke(); };
+  const dot = (x,y,r,color) => { g.fillStyle = color; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); };
+  dot(13,13,13,"#f4f1e8");
+  g.strokeStyle = "#161616"; g.lineCap = "round";
+  for(let i=0; i*tick <= max + 1e-6; i++){ const big = i % major === 0; line(at(i*tick, big ? 9.8 : 10.6), at(i*tick, 12.2), big ? .3 : .18); }
+  g.fillStyle = "#161616"; g.font = "2.2px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  labels.forEach(v => g.fillText(String(v), ...at(v, 8)));
+  g.fillText("bar", 13, 9.6);
+  line([13,13], at(value, 10.2), .55);                  // needle
+  dot(13,13,1.6,"#b9925a"); dot(13,13,.35,"#5a4326");
+  dot(11,20.8,.85,"#9c7b33"); dot(15,20.8,.85,"#9c7b33"); // two brass screws
+}; }
+const GAUGES = [
+  { px:227, max:16,  tick:.2, major:5, labels:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], value:9 },
+  { px:263, max:2.5, tick:.1, major:5, labels:[0,.5,1,1.5,2,2.5], value:1.5 }
+];
+part("Pressure Gauges","Shows the pressure readings.",[245,271],() => GAUGES.forEach(gauge => {
+  disc(gauge.px,243,16,26,112,chrome);                       // chrome rim
+  disc(gauge.px,243,14,2,125,dark);                          // inner shadow ring
+  decal(gauge.px,243,26,26,gaugeFace(gauge),24).position.z = 126.5;
+}));
 part("Hot Water Outlet","Releases hot water, so keep your hands clear.",[396,226],() => { rod([396,180,210],[396,207,210],5,chrome); rod([396,207,210],[396,214,210],5.5,black); });
 part("Powersteam Outlet","Manual steam wand for heating or foaming; wipe it after use.",[458,270],manualWand);
 part("SteamJet / Steam Cup Warmer","Uses hot steam to warm cups. It can warm up to two cups simultaneously.",[250,322],() => { box(217,338,283,348,150,170,black); disc(250,337,6,2,240,chrome).rotation.x = 0; });
@@ -485,6 +529,8 @@ function show(p){
   const s = b.getSize(V());
   const view = { "Hot Water Outlet": [396,268,210], "SteamJet / Steam Cup Warmer": [250,305,230] }[p.name];
   if(p.name === "Cup Grid / Drip Tray"){ const look = V(0, Y(310), 170); go(look.clone().add(V(430,390,camera.aspect < 1 ? 900 : 650)), look); } // angled view from above
+  else if(p.name === "Brewing Group with Portafilter"){ const look = V(X(166), Y(228), 195); go(look.clone().add(V(-40,0,camera.aspect < 1 ? 390 : 330)), look); } // close-up of the left one
+  else if(p.name === "Pressure Gauges"){ const look = V(X(245), Y(243), 126); go(look.clone().add(V(0,15,camera.aspect < 1 ? 270 : 200)), look); } // close enough to read
   else if(view){ const look = V(X(view[0]), Y(view[1]), view[2]); go(look.clone().add(V(0,110,600)), look); } // room to see the water or steam
   else go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
 }
@@ -687,6 +733,13 @@ addEventListener("resize", () => {
 });
 resize(); show(null); front(); camera.position.copy(goal.pos); controls.target.copy(goal.look);
 /* ---------- Steam from the two wands ---------- */
+const FLOW_IN_SECONDS = 2.5; // how slowly steam and water come out (bigger = slower)
+let flowName = "", flowStart = 0;
+function flowAmount(){ // goes from 0 to 1 after a part is selected
+  const name = current ? current.name : "";
+  if(name !== flowName){ flowName = name; flowStart = Date.now(); }
+  return Math.min(1, (Date.now() - flowStart) / (FLOW_IN_SECONDS * 1000));
+}
 const WAND_TIPS = { "Autosteam Outlet": [72,332,170], "Powersteam Outlet": [436,322,228] };
 const puffCanvas = document.createElement("canvas"); puffCanvas.width = puffCanvas.height = 64;
 const puffPen = puffCanvas.getContext("2d"), fade = puffPen.createRadialGradient(32,32,0,32,32,32);
@@ -707,7 +760,7 @@ function updateSteam(){
     const {offset, side, depth} = puff.userData, t = (Date.now()/1400 + offset) % 1; // 0 = just left the wand
     puff.position.set(X(tip[0]) + side*90*t, Y(tip[1]) - 45*Math.sin(t*2.2) + 60*t*t, tip[2] + 8 + depth*60*t);
     puff.scale.setScalar(10 + 60*t);
-    puff.material.opacity = .8*(1-t);
+    puff.material.opacity = .8*(1-t)*flowAmount();
     puff.material.color.setHex(color);
   });
 }
@@ -735,14 +788,17 @@ function updateEffects(){
     const {offset, side} = puff.userData, t = (time/1600 + offset) % 1;
     puff.position.set(X(250) + side*(30 + 90*t), Y(336) + 130*t, 215 + 110*t);
     puff.scale.setScalar(12 + 55*t);
-    puff.material.opacity = .8*(1-t);
+    puff.material.opacity = .8*(1-t)*flowAmount();
     puff.material.color.setHex(color);
   });
   stream.visible = water;
-  stream.scale.x = stream.scale.z = 1 + .12*Math.sin(time/60); // slight flowing movement
+  const flow = flowAmount(), length = (338-214)*1.5;
+  stream.scale.x = stream.scale.z = (.3 + .7*flow) * (1 + .12*Math.sin(time/60)); // starts thin, slight movement
+  stream.scale.y = Math.max(.01, flow);                       // grows downward from the spout
+  stream.position.y = Y(214) - length*stream.scale.y/2;
   drops.forEach(drop => { // splashes where the water lands
-    drop.visible = water;
-    if(!water) return;
+    drop.visible = water && flow === 1; // splash once the water lands
+    if(!drop.visible) return;
     const {offset, angle} = drop.userData, t = (time/500 + offset) % 1;
     drop.position.set(X(396) + Math.cos(angle)*28*t, Y(338) + 60*t*(1-t), 210 + Math.sin(angle)*28*t);
     drop.scale.setScalar(1 - .7*t);
