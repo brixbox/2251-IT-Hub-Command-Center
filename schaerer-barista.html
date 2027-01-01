@@ -127,6 +127,34 @@ body.full.picked aside .box{opacity:1}
 #disclaimer button{width:100%;background:#273880;border-color:#273880;color:#fff}
 .dark #disclaimer>div{background:#1b2027;color:#e7ebef}.dark #disclaimer button{background:#3b52b4;color:#fff}
 body.full aside #note{visibility:visible;opacity:1;pointer-events:auto;text-align:center;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+/* Compact component panel on phones (Study Mode only) */
+@media(max-width:860px){
+  body:not(.quiz) aside{padding-top:6px}
+  body:not(.quiz) .box{padding:9px 12px;line-height:1.42;margin-bottom:10px}
+  body:not(.quiz) .box .tag{font-size:10.5px;line-height:1.3}
+  body:not(.quiz) .box .pname{font-size:20px;line-height:1.2;margin:1px 0 4px}
+  body:not(.quiz) .box .desc{font-size:15px;margin:0}
+  body:not(.quiz) .box .learn{min-height:44px;margin-top:8px;padding:8px 12px}
+  body:not(.quiz) .box .link{position:relative;min-height:28px;margin-top:2px;padding:4px 12px}
+  body:not(.quiz) .box .link::after{content:"";position:absolute;inset:-4px 0} /* easier to tap */
+  body:not(.quiz) .box .step{margin-top:4px;padding-top:7px}
+  body:not(.quiz) .box .nav{margin:4px 0 0}
+  body:not(.quiz) .box .step progress{margin-top:5px;height:10px;display:block}
+}
+/* Extra compact panel on phones: Learned and Hide sit on one row */
+@media(max-width:860px){
+  body:not(.quiz) .box{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;padding:8px 10px;line-height:1.35}
+  body:not(.quiz) .box>*{width:100%}
+  body:not(.quiz) .box .tag{font-size:10px}
+  body:not(.quiz) .box .pname{font-size:18px;margin:0 0 2px}
+  body:not(.quiz) .box .desc{font-size:14px}
+  body:not(.quiz) .box .learn{width:auto;flex:1;min-height:40px;margin-top:6px;padding:6px 10px;font-size:13px}
+  body:not(.quiz) .box .link{width:auto;flex:0 0 auto;align-self:flex-end;min-height:40px;margin:0;padding:0 4px;font-size:12px}
+  body:not(.quiz) .box .nav{margin:6px 0 0;padding-top:6px}
+  body:not(.quiz) .box .nav button{min-height:40px;padding:6px 10px;font-size:13px}
+  body:not(.quiz) .box .nav span{font-size:13px}
+  body:not(.quiz) .box .step progress{height:6px;margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -304,8 +332,27 @@ const ICON_FOR = { 0.9: filterIcon, 0.8: cupIcon(6,4.2), 1: cupIcon(4,5.8), 1.2:
 const key = (px,py,size) => () => { box(px-10,py-9,px+10,py+9,2,221,white); const k = .75; decal(px,py,20*k,18*k,g => { g.scale(k,k); ICON_FOR[size](g); },16).position.z = 223.5; /* k = icon size */ };
 const pill = px => () => { box(px-28,104,px+28,117,6,222,dark); [-13,13].forEach(o => { box(px+o-11,106,px+o+11,115,4,225,chrome); cup(px+o,110.5,228,.75); }); };
 
+// Coffee beans: a flattened ball with the crease down the middle
+const beanGeo = new THREE.SphereGeometry(1, 12, 9), beanColors = [];
+for(let i=0, v=beanGeo.attributes.position; i<v.count; i++){
+  const x = v.getX(i), y = v.getY(i), z = v.getZ(i), crease = z > 0 ? Math.max(0, 1 - Math.abs(y - .12*Math.sin(x*3))/.28) : 0;
+  v.setXYZ(i, x*8.5, y*6, z*4.6*(1 - .55*crease));
+  const shade = 1 - .75*crease; beanColors.push(shade, shade, shade);
+}
+beanGeo.setAttribute("color", new THREE.Float32BufferAttribute(beanColors, 3)); beanGeo.computeVertexNormals();
+const beanSkin = new THREE.MeshStandardMaterial({color:0x5b3219, roughness:.45, metalness:.1, vertexColors:true});
+function beanPile(px){
+  const pile = new THREE.InstancedMesh(beanGeo, beanSkin, 560), o = new THREE.Object3D();
+  for(let i=0; i<560; i++){
+    o.position.set((Math.random()-.5)*132, Y(67) - Y(55) + Math.random()*40, -32 + Math.random()*64);
+    o.rotation.set((Math.random()-.5)*1.4, (Math.random()-.5)*1.4, Math.random()*6.28);
+    o.updateMatrix(); pile.setMatrixAt(i, o.matrix);
+  }
+  pile.position.set(X(px), Y(55), -20); // keeps the zoom box around the hopper
+  group.add(pile);
+}
 part("Bean Hoppers","Hold the coffee beans.",[250,40],() => [176,310].forEach(px => {
-  box(px-48,36,px+48,70,70,-20,bean); box(px-60,63,px+60,67,96,-20,black); rbox(px-56,22,px+56,70,85,-20,14,glass); add(new THREE.SphereGeometry(1,40,20), chrome, X(px), Y(22), -20).scale.set(48*1.5, 6*1.5, 42); }));
+  beanPile(px); box(px-60,63,px+60,67,96,-20,black); rbox(px-56,22,px+56,70,85,-20,14,glass); add(new THREE.SphereGeometry(1,40,20), chrome, X(px), Y(22), -20).scale.set(48*1.5, 6*1.5, 42); }));
 // Button pairs, shaped like the real ones (o = -1 left, 1 right)
 function halfPill(cx, o, inset, depth, z, m){
   const cy = 110.5, w = 28 - inset, h = 8.5 - inset, edge = cx + o*(inset ? .9 : 0);
@@ -395,16 +442,29 @@ function autoTip(px,z,pin=true,body=black){
   if(pin) piece(322, 332, 1.8, 1.8, 16, chrome);  // metal pin
 }
 part("Autosteam Outlet","Hot steam wand for milk; wipe it after every use.",[50,270],() => { rod([72,180,170],[72,215,170],4,black); rod([72,215,170],[72,285,170],4,black); rod([72,220,171],[72,250,171],6,black); autoTip(72,170); bend([[72,230,171],[61,229,171],[57,240,171],[60,251,171],[72,252,171]], 1.6, black); });
-// Double spout: flat neck that splits into two curved, pointed horns
+// Double spout: a short neck and two open channels where the coffee flows
+const coffeeMat = new THREE.MeshBasicMaterial({color:0x5a2c0d}), flowing = [];
+function channel(points, o){ // o: -1 left horn, 1 right horn
+  const curve = new THREE.CatmullRomCurve3(points.map(([x,y]) => new THREE.Vector3(X(x), Y(y), 183)));
+  const steps = 24, sides = 10, r = 5.5, verts = [], faces = [], front = new THREE.Vector3(0,0,1);
+  for(let i=0; i<=steps; i++){
+    const c = curve.getPoint(i/steps), n = curve.getTangent(i/steps).cross(front).normalize(), radius = r*(1 - .35*i/steps);
+    for(let j=0; j<=sides; j++){ // half pipe, open on the outer side
+      const a = -1.9 + 3.8*j/sides;
+      verts.push(c.x + o*n.x*Math.cos(a)*radius, c.y + o*n.y*Math.cos(a)*radius, c.z + Math.sin(a)*radius);
+      if(i < steps && j < sides){ const k = i*(sides+1) + j; faces.push(k, k+sides+1, k+1, k+1, k+sides+1, k+sides+2); }
+    }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3)); geo.setIndex(faces); geo.computeVertexNormals();
+  const m = chrome.clone(); m.side = THREE.DoubleSide; add(geo, m, 0, 0, 0);
+  const coffee = add(new THREE.TubeGeometry(curve, 24, 1.8, 8), coffeeMat, 0, 0, 0); coffee.visible = false; flowing.push({mesh:coffee});
+  const [x,y] = points[points.length-1], fall = add(new THREE.CylinderGeometry(1.4, 1, 1, 8), coffeeMat, X(x), Y(y), 182);
+  fall.visible = false; flowing.push({mesh:fall, top:Y(y), length:(338-y)*1.5});
+}
 function spoutPiece(px){
-  const P = (dx,y) => [X(px+dx), Y(y)], shape = new THREE.Shape();
-  shape.moveTo(...P(-6,239)); shape.lineTo(...P(6,239)); shape.lineTo(...P(6.5,245));
-  shape.quadraticCurveTo(...P(14,247), ...P(12.5,258));   // right horn, outer edge
-  shape.quadraticCurveTo(...P(9,249), ...P(0,249));       // arch between the horns
-  shape.quadraticCurveTo(...P(-9,249), ...P(-11.5,256));  // left horn
-  shape.quadraticCurveTo(...P(-14,247), ...P(-6.5,245));
-  add(new THREE.ExtrudeGeometry(shape, {depth:6, bevelThickness:2, bevelSize:1.2, bevelOffset:-.6, bevelSegments:3, curveSegments:24}), chrome, 0, 0, 180);
-  disc(px,242.5,1.4,1,189,dark);                          // small hole on the front
+  box(px-6,239,px+6,245,10,182,chrome);                    // neck
+  disc(px,242,1.4,1,188,dark);                             // small hole on the front
+  [-1,1].forEach(o => channel([[px+o*3,244],[px+o*9,246.5],[px+o*12,251],[px+o*12,258]], o));
 }
 part("Brewing Group with Portafilter","Where the coffee is brewed; hold the hot portafilter by its handle.",[122,192],() => [[163,-1],[330,1]].forEach(([px,d]) => {
   const ring = (top, bottom, rTop, rBottom, sides, m) =>
@@ -506,11 +566,11 @@ function paint(p, color, glow){
   [p.g, ...parts.twins.filter(g => g.userData.n === p.n)].forEach(g => g.traverse(m => {
     if(!m.isMesh || !m.material.emissive) return;
     m.userData.original = m.material;
-    m.material = new THREE.MeshStandardMaterial({color, emissive:glow, roughness:.5});
+    m.material = new THREE.MeshStandardMaterial({color, emissive:glow, roughness:.5, side:m.userData.original.side});
     lit.push(m);
   }));
 }
-let current = null;
+let current = null, side = -1; // -1 = left, 1 = right
 function show(p){
   current = p;
   lit.forEach(m => m.material = m.userData.original); lit = [];
@@ -523,13 +583,20 @@ function show(p){
     list.scrollTo({top: item.offsetTop - (list.clientHeight - item.clientHeight)/2, behavior:"smooth"});
   }
   if(!p){ $("info").textContent = "Tap a number on the machine or in the list."; return; }
-  const b = new THREE.Box3().setFromObject(p.g).expandByScalar(6), c = b.getCenter(V());
+  const twin = side > 0 && parts.twins.find(g => g.userData.n === p.n);
+  const b = new THREE.Box3().setFromObject(twin || p.g).expandByScalar(6), c = b.getCenter(V());
+  // move the number to the chosen side
+  const pin = pins[p.n-1]; if(pin.userData.home === undefined) pin.userData.home = pin.position.x;
+  let shift = 0;
+  if(twin) shift = c.x - new THREE.Box3().setFromObject(p.g).getCenter(V()).x;
+  else if(side > 0 && p.name === "Brewing Group with Portafilter") shift = X(330) - X(163);
+  pin.position.x = pin.userData.home + shift;
   $("info").innerHTML = "<h2 class='pname'>" + p.n + ". " + p.name + "</h2><div class='desc'>" + p.desc + "</div>";
   if(mode === "study"){ studyTools(p); stepper(p); }
   const s = b.getSize(V());
   const view = { "Hot Water Outlet": [396,268,210], "SteamJet / Steam Cup Warmer": [250,305,230] }[p.name];
   if(p.name === "Cup Grid / Drip Tray"){ const look = V(0, Y(310), 170); go(look.clone().add(V(430,390,camera.aspect < 1 ? 900 : 650)), look); } // angled view from above
-  else if(p.name === "Brewing Group with Portafilter"){ const look = V(X(166), Y(228), 195); go(look.clone().add(V(-40,0,camera.aspect < 1 ? 390 : 330)), look); } // close-up of the left one
+  else if(p.name === "Brewing Group with Portafilter"){ const look = V(X(side > 0 ? 327 : 166), Y(228), 195); go(look.clone().add(V(150*side,10,camera.aspect < 1 ? 390 : 330)), look); } // close-up of the left one
   else if(p.name === "Pressure Gauges"){ const look = V(X(245), Y(243), 126); go(look.clone().add(V(0,15,camera.aspect < 1 ? 270 : 200)), look); } // close enough to read
   else if(view){ const look = V(X(view[0]), Y(view[1]), view[2]); go(look.clone().add(V(0,110,600)), look); } // room to see the water or steam
   else go(c.clone().add(V(0,40,Math.max(420, s.x*2.4))), c);
@@ -537,7 +604,7 @@ function show(p){
 const showScore = () => $("score").textContent = "Score: " + score + " / " + parts.length + (type === "timed" ? " · " + seconds + "s" : "");
 function stepper(p){
   const row = document.createElement("div"); row.className = "step nav";
-  const to = d => show(parts[(p.n - 1 + d + parts.length) % parts.length]);
+  const to = d => { side = -1; show(parts[(p.n - 1 + d + parts.length) % parts.length]); };
   row.innerHTML = "<button>‹ Previous</button><span>" + p.n + " / " + parts.length + "</span><button>Next ›</button><progress max='" + parts.length + "' value='" + p.n + "'></progress>";
   const [prev, next] = row.querySelectorAll("button");
   prev.onclick = () => to(-1); next.onclick = () => to(1);
@@ -646,9 +713,10 @@ function summary(){
   });
   button("Retry", () => start(t)); button("Choose another quiz", intro);
 }
-function pick(p){
+function pick(p, tapped = -1){
+  const sameSide = tapped === side; side = tapped;
   if(mode === "study"){
-    if(p === current){ show(null); front(); } else show(p);
+    if(p === current && sameSide){ show(null); front(); } else show(p);
     return;
   }
   if(type !== "choice") answer(p);
@@ -720,7 +788,7 @@ $("view").addEventListener("pointerup", e => {
   const hit = ray.intersectObjects(parts.map(p => p.g).concat(parts.twins), true)[0];
   if(!hit) return;
   let o = hit.object; while(!o.userData.n) o = o.parent;
-  pick(parts[o.userData.n-1]);
+  pick(parts[o.userData.n-1], hit.point.x > 0 ? 1 : -1);
 });
 function resize(){ const s = $("stage"); renderer.setSize(s.clientWidth, s.clientHeight, false); camera.aspect = s.clientWidth/s.clientHeight; camera.updateProjectionMatrix(); }
 let lastWidth = innerWidth;
@@ -810,7 +878,15 @@ function updateStands(){
   flaps.forEach(flap => { flap.position.y = Y(339) + 58*lift; flap.rotation.x = -.09*lift; });
   legs.forEach(leg => { const height = 1 + 64*lift; leg.visible = lift > .03; leg.scale.y = height; leg.position.y = Y(344) + height/2; });
 }
+function updateCoffee(){
+  const brewing = !!current && current.name === "Brewing Group with Portafilter", flow = flowAmount();
+  flowing.forEach(({mesh, top, length}) => {
+    mesh.visible = brewing && flow > .02;
+    if(length){ mesh.scale.y = Math.max(.01, length*flow); mesh.position.y = top - mesh.scale.y/2; }
+  });
+}
 (function loop(){
+  updateCoffee();
   updateStands();
   updateEffects();
   updateSteam();
